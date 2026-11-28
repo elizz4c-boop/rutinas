@@ -3,7 +3,7 @@
 (function () {
   const C = window.CLIENTE, EJ = window.EJERCICIOS, SPR = window.SPRITE;
   if (C.marca && C.marca.color) document.documentElement.style.setProperty('--brand', C.marca.color);
-  document.title = 'Mi rutina · ' + C.nombre;
+  document.title = 'Mi rutina' + (C.nombre ? ' · ' + C.nombre : '');
 
   const DN = ['L','M','M','J','V','S','D'];
   const DNL = ['Lunes','Martes','Miércoles','Jueves','Viernes','Sábado','Domingo'];
@@ -15,6 +15,13 @@
   const KEY = 'rutina:' + location.pathname;
   let mem = {};
   try { mem = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { mem = {}; }
+  // Si la carpeta cambió de nombre, copia una vez las marcas de la dirección anterior.
+  if (!mem.start && C.migrarDe) {
+    try {
+      const old = Object.keys(localStorage).find(k => k !== KEY && k.startsWith('rutina:') && k.includes(C.migrarDe));
+      if (old) { mem = JSON.parse(localStorage.getItem(old)) || {}; localStorage.setItem(KEY, JSON.stringify(mem)); }
+    } catch (e) {}
+  }
   mem.w = mem.w || {}; mem.ci = mem.ci || {};
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(mem)); } catch (e) {} };
 
@@ -181,7 +188,7 @@
 
   function summary() {
     const end = addDays(wk, 6), s = weekStats(wk), ci = mem.ci[iso(wk)] || {};
-    let t = `💪 Semana de ${C.nombre} (${fecha(wk)} – ${fecha(end)})\n`;
+    let t = `💪 ${C.nombre ? 'Semana de ' + C.nombre : 'Mi semana'} (${fecha(wk)} – ${fecha(end)})\n`;
     for (let i = 0; i < 7; i++) {
       const r = peek(wk, i), pain = r && r.k ? (r.k === 'no' ? '' : r.k === 'poco' ? ' · dolor: poquito' : ' · dolor: sí') : '';
       const ent = r && r.skip && doneCount(r, i) < C.dias[i].items.length ? `no pudo (${motivo(r.skip).replace(/^\S+\s/, '').toLowerCase()})` : `${doneCount(r, i)}/${C.dias[i].items.length}`;
@@ -234,7 +241,7 @@
   function render() {
     const views = { hoy: viewHoy, semana: viewSemana, fuerza: viewFuerza };
     app.innerHTML = `<div class="wrap">
-      <header>${C.marca && C.marca.nombre ? `<div class="brand">${C.marca.nombre}</div>` : ''}<h1>💪 Mi rutina, ${C.nombre}</h1><p>${C.subtitulo || 'Marca cada ejercicio cuando lo termines.'}</p></header>
+      <header>${C.marca && C.marca.nombre ? `<div class="brand">${C.marca.nombre}</div>` : ''}<h1>💪 Mi rutina${C.nombre ? ', ' + C.nombre : ''}</h1><p>${C.subtitulo || 'Marca cada ejercicio cuando lo termines.'}</p></header>
       ${views[tab]()}
       <footer>Tus datos se guardan solo en este teléfono.<br>Material educativo; no sustituye la consulta médica.<br>Imágenes: free-exercise-db (dominio público).</footer></div>
       <nav class="tabs"><div>

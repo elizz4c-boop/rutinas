@@ -10,25 +10,25 @@ rutinas/
 │   ├── ejercicios.js     ← biblioteca de ejercicios y sus suplentes sin máquina
 │   └── ejercicios.jpg    ← fotos (free-exercise-db, dominio público)
 ├── c/
-│   └── lynette-k7q2xm/   ← un cliente = una carpeta
+│   └── p-8w4n2v/         ← un cliente = una carpeta
 │       ├── index.html    ← igual para todos
-│       └── config.js     ← SU rutina, nombre y precauciones
+│       └── config.js     ← SU rutina y precauciones
 ├── plantilla-cliente/    ← copia esta carpeta para cada cliente nuevo
 ├── index.html            ← portada genérica (no muestra a ningún cliente)
-└── robots.txt            ← le pide a Google que no indexe nada
+└── robots.txt            ← en esta ubicación los buscadores no lo leen; lo que cuenta es la etiqueta noindex de cada página
 ```
 
 ## Agregar un cliente nuevo (5 minutos)
 
 1. Copia la carpeta `plantilla-cliente` dentro de `c/`.
-2. Renómbrala `nombre-` + 6 letras o números al azar, por ejemplo `maria-p3x9rt`.
-   Las letras al azar evitan que alguien adivine el link de otra persona.
+2. Renómbrala `p-` + 6 letras o números al azar, por ejemplo `p-p3x9rt`. **Sin nombre.**
+   Ojo: el repositorio es público, así que cualquiera puede ver las carpetas. No pongas nada que identifique a la persona.
 3. Abre `config.js` y cambia:
-   - `nombre`: **solo el nombre de pila**.
+   - `nombre`: déjalo vacío.
    - `dias`: los ejercicios de cada día. Los `id` están en `app/ejercicios.js`.
    - `precauciones` y `reglas` según la persona.
 4. Súbela a GitHub. Su link queda así:
-   `https://TU-USUARIO.github.io/rutinas/c/maria-p3x9rt/`
+   `https://TU-USUARIO.github.io/rutinas/c/p-p3x9rt/`
 
 ### Opcional en `config.js`
 
@@ -38,10 +38,9 @@ rutinas/
 ## Reglas de privacidad
 
 En `config.js` **solo** van:
-- Nombre de pila.
 - Su rutina, reglas y precauciones generales (por ejemplo, "nada de saltos").
 
-**Nunca** pongas: apellido, edad, peso, estatura, escuela, dirección, teléfono, fotos ni diagnósticos.
+**Nunca** pongas: nombre, apellido, edad, peso, estatura, escuela, dirección, teléfono, fotos ni diagnósticos.
 Esos datos guárdalos tú, fuera de GitHub.
 
 Las marcas de cada cliente (casillas, agua, pesos, dolor) **no se suben a internet**: se quedan en su teléfono.

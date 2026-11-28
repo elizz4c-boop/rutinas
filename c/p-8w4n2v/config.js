@@ -1,7 +1,8 @@
-// Datos de la clienta. PRIVACIDAD: aquí solo va el nombre de pila.
+// PRIVACIDAD: este archivo es público. No lleva nombre.
 // Nada de apellido, edad, peso, estatura, escuela, teléfono ni diagnósticos.
 window.CLIENTE = {
-  nombre: 'Lynette',
+  nombre: '',
+  migrarDe: 'k7q2xm',          // dirección anterior, para conservar las marcas del teléfono
   subtitulo: 'Marca cada ejercicio cuando lo termines. Siempre con un adulto o instructor 👩‍🏫',
   marca: { nombre: 'Mi Rutina', color: '#36b37e' },
   diasMeta: 5,                 // días completos por semana para "semana cumplida"

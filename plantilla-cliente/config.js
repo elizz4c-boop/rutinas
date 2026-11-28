@@ -1,7 +1,7 @@
-// PLANTILLA: copia esta carpeta a c/nombre-xxxxxx y cambia lo que necesites. PRIVACIDAD: aquí solo va el nombre de pila.
+// PLANTILLA: copia esta carpeta a c/p-xxxxxx y cambia lo que necesites. PRIVACIDAD: este archivo es público. No lleva nombre.
 // Nada de apellido, edad, peso, estatura, escuela, teléfono ni diagnósticos.
 window.CLIENTE = {
-  nombre: 'NOMBRE',
+  nombre: '',
   subtitulo: 'Marca cada ejercicio cuando lo termines. Siempre con un adulto o instructor 👩‍🏫',
   marca: { nombre: 'Mi Rutina', color: '#36b37e' },
   diasMeta: 5,                 // días completos por semana para "semana cumplida"
