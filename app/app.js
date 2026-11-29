@@ -1,7 +1,7 @@
 // App de rutina para clientes. Lee window.CLIENTE (config.js de cada cliente)
 // y window.EJERCICIOS (ejercicios.js). Los datos se guardan solo en el teléfono.
 (function () {
-  const C = window.CLIENTE, EJ = window.EJERCICIOS, SPR = window.SPRITE;
+  const C = window.CLIENTE, EJ = window.EJERCICIOS;
   if (C.marca && C.marca.color) document.documentElement.style.setProperty('--brand', C.marca.color);
   document.title = 'Mi rutina' + (C.nombre ? ' · ' + C.nombre : '');
 
@@ -33,7 +33,8 @@
   const today = new Date(), todayMon = monday(today), todayIdx = (today.getDay() + 6) % 7;
   if (!mem.start) { mem.start = iso(today); save(); }
 
-  let wk = todayMon, sel = todayIdx, tab = 'hoy', mode = mem.mode || 'gym', skipOpen = false;
+  let wk = todayMon, sel = todayIdx, tab = 'hoy', mode = mem.mode || 'gym', skipOpen = false, menuOpen = -1;
+  const MENU = C.menu || {};
   const COMIDAS = C.comidas || ['🌅 Desayuno', '🍎 Colación', '🍲 Comida', '🥪 Snack antes del gym', '🌙 Cena'];
   const MOTIVOS = C.motivos || [['trabajo', '💼 Trabajo'], ['escuela', '📚 Escuela'], ['cansancio', '😴 Mucho cansancio'], ['dolor', '🩹 Me duele algo'], ['otro', '🤷 Otro']];
   const motivo = v => (MOTIVOS.find(m => m[0] === v) || [v, v])[1];
@@ -126,8 +127,7 @@
 
   function pic(e) {
     if (!e.img) return `<div class="pic emo">${e.emo || '💪'}</div>`;
-    const pos = n => { const k = SPR.indexOf(e.img) * 2 + n; return `background-position:${(k % 4) / 3 * 100}% ${Math.floor(k / 4) / 11 * 100}%`; };
-    return `<div class="pic"><div class="sp" style="${pos(0)}"></div><div class="sp b" style="${pos(1)}"></div>${e.tag ? `<span class="tag">${e.tag}</span>` : ''}</div>`;
+    return `<div class="pic">${window.DIBUJO(e.img)}${e.tag ? `<span class="tag">${e.tag}</span>` : ''}</div>`;
   }
 
   function weekNav() {
@@ -176,7 +176,10 @@
     h += `</div></div>
       <div class="panel"><h3>🍽️ Mis comidas de hoy (${nm} de ${COMIDAS.length})</h3>
         <p class="hint">Marca cada comida que hiciste. Comer las ${COMIDAS.length} te da energía para crecer y entrenar.</p>
-        <div class="meals">${COMIDAS.map((m, i) => `<button data-meal="${i}" class="${f[i] ? 'on' : ''}"><span class="mc">${f[i] ? '✓' : ''}</span>${m}</button>`).join('')}</div>
+        <div class="meals">${COMIDAS.map((m, i) => {
+          const op = MENU[i] || [];
+          return `<div class="mrow"><button data-meal="${i}" class="${f[i] ? 'on' : ''}"><span class="mc">${f[i] ? '✓' : ''}</span>${m}</button>${op.length ? `<button class="mopt" data-menu="${i}" aria-label="Ver opciones">${menuOpen === i ? '▲' : '📖'}</button>` : ''}</div>${menuOpen === i && op.length ? `<div class="mlist">${op.map((o, j) => `<button data-op="${i}:${j}" class="${r.mo && r.mo[i] === j ? 'on' : ''}">${r.mo && r.mo[i] === j ? '✓ ' : ''}${o}</button>`).join('')}</div>` : ''}`;
+        }).join('')}</div>
       </div>
       <div class="panel"><h3>🩹 ¿Te dolió algo este día?</h3><div class="pick bad">
         ${[['no', '😊 No'], ['poco', '😐 Poquito'], ['si', '😣 Sí']].map(([v, t]) => `<button data-pain="${v}" data-v="${v}" class="${r.k === v ? 'on' : ''}">${t}</button>`).join('')}
@@ -243,7 +246,7 @@
     app.innerHTML = `<div class="wrap">
       <header>${C.marca && C.marca.nombre ? `<div class="brand">${C.marca.nombre}</div>` : ''}<h1>💪 Mi rutina${C.nombre ? ', ' + C.nombre : ''}</h1><p>${C.subtitulo || 'Marca cada ejercicio cuando lo termines.'}</p></header>
       ${views[tab]()}
-      <footer>Tus datos se guardan solo en este teléfono.<br>Material educativo; no sustituye la consulta médica.<br>Imágenes: free-exercise-db (dominio público).</footer></div>
+      <footer>Tus datos se guardan solo en este teléfono.<br>Material educativo; no sustituye la consulta médica.</footer></div>
       <nav class="tabs"><div>
         ${[['hoy', '📅', 'Hoy'], ['semana', '🏅', 'Mi semana'], ['fuerza', '📈', 'Mi fuerza']].map(([t, e, l]) => `<button data-tab="${t}" class="${tab === t ? 'on' : ''}"><span>${e}</span>${l}</button>`).join('')}
         <button data-a="timer"><span>⏱️</span>Descanso</button>
@@ -271,8 +274,10 @@
     const d = b.dataset;
     if (d.a === 'prev') { wk = addDays(wk, -7); }
     else if (d.a === 'next') { if (iso(wk) < iso(todayMon)) wk = addDays(wk, 7); }
-    else if (d.day !== undefined) { sel = +d.day; skipOpen = false; }
-    else if (d.meal !== undefined) { const R = rec(wk, sel); R.f = R.f || {}; if (R.f[d.meal]) delete R.f[d.meal]; else R.f[d.meal] = true; save(); }
+    else if (d.day !== undefined) { sel = +d.day; skipOpen = false; menuOpen = -1; }
+    else if (d.menu !== undefined) { menuOpen = menuOpen === +d.menu ? -1 : +d.menu; }
+    else if (d.op) { const [i, j] = d.op.split(':').map(Number), R = rec(wk, sel); R.mo = R.mo || {}; R.f = R.f || {}; if (R.mo[i] === j) { delete R.mo[i]; } else { R.mo[i] = j; R.f[i] = true; } save(); }
+    else if (d.meal !== undefined) { const R = rec(wk, sel); R.f = R.f || {}; if (R.f[d.meal]) { delete R.f[d.meal]; if (R.mo) delete R.mo[d.meal]; } else R.f[d.meal] = true; save(); }
     else if (d.a === 'skipopen') { skipOpen = true; }
     else if (d.a === 'skipcancel') { skipOpen = false; }
     else if (d.skip) { const R = rec(wk, sel); R.skip = d.skip; skipOpen = false; save(); }

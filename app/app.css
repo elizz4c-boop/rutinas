@@ -31,9 +31,17 @@ header p { margin:0 0 10px; color:var(--muted); font-size:13px; }
 .ex.done { border-color:#9fdcbc; }
 .pic { position:relative; aspect-ratio:3/2; background:#eef1f4; }
 .pic.emo { aspect-ratio:auto; height:110px; display:flex; align-items:center; justify-content:center; font-size:56px; }
-.sp { position:absolute; inset:0; background-image:url(ejercicios.jpg); background-size:400% 1200%; background-repeat:no-repeat; }
-.sp.b { animation:swap 2.4s infinite; }
-@keyframes swap { 0%,45% {opacity:0} 50%,95% {opacity:1} 100% {opacity:0} }
+.pic { display:flex; align-items:center; justify-content:center; background:#f4f8f6; }
+.dib { width:100%; height:100%; fill:none; stroke-linecap:round; stroke-linejoin:round; }
+.dib .ob { stroke:#a9b4c0; stroke-width:2.2; fill:#dfe5ea; }
+.dib .cu polyline { stroke:#2f3640; stroke-width:5; }
+.dib .br polyline { stroke:var(--brand); stroke-width:4.4; }
+.dib .l2 polyline { stroke:#9fb0bd; stroke-width:4.4; }
+.dib .ca { fill:#2f3640; stroke:none; }
+.dib .pa { animation:pa 2.4s infinite; }
+.dib .pb { animation:pb 2.4s infinite; }
+@keyframes pa { 0%,45% {opacity:1} 50%,95% {opacity:0} 100% {opacity:1} }
+@keyframes pb { 0%,45% {opacity:0} 50%,95% {opacity:1} 100% {opacity:0} }
 .tag { position:absolute; left:8px; top:8px; background:rgba(255,255,255,.92); border-radius:8px; padding:3px 8px; font-size:11.5px; font-weight:700; }
 .ex .body { display:flex; align-items:center; gap:12px; padding:10px 12px; }
 .ex .txt { flex:1; min-width:0; }
@@ -66,6 +74,11 @@ header p { margin:0 0 10px; color:var(--muted); font-size:13px; }
 .meals button.on { border-color:#9fdcbc; background:#ecf9f2; }
 .meals .mc { width:26px; height:26px; border-radius:8px; border:2px solid #c3ccd6; display:inline-flex; align-items:center; justify-content:center; color:#fff; font-weight:800; flex-shrink:0; }
 .meals button.on .mc { background:var(--brand); border-color:var(--brand); }
+.mrow { display:flex; gap:6px; }
+.mrow button[data-meal] { flex:1; }
+.meals button.mopt { width:48px; justify-content:center; font-size:18px; padding:0; }
+.mlist { display:flex; flex-direction:column; gap:5px; padding:0 0 4px 14px; }
+.mlist button { font-size:13px; background:var(--soft); }
 .skipbtn { width:100%; border:2px dashed #c9cfd6; background:#fff; color:var(--muted); border-radius:14px; padding:11px; font:inherit; font-size:14px; font-weight:600; margin-bottom:10px; }
 .panel.skip { background:#eef3ff; }
 .reasons { display:grid; grid-template-columns:1fr 1fr; gap:6px; }

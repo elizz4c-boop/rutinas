@@ -1,9 +1,7 @@
 // Biblioteca de ejercicios compartida por todos los clientes.
-// img = nombre dentro de ejercicios.jpg (fotos de free-exercise-db, dominio público)
+// img = nombre del dibujo en dibujos.js
 // pesas = muestra la casilla para anotar el peso usado
 // sub = ejercicio que se usa en modo "Sin máquinas"
-
-window.SPRITE = ['bicycling_stationary','butt_lift_bridge','dead_bug','elliptical_trainer','hamstring_stretch','incline_push-up','leg_press','leverage_chest_press','lying_leg_curls','one-arm_dumbbell_row','plank','platform_hamstring_slides','seated_cable_rows','seated_dumbbell_press','side_leg_raises','single_leg_glute_bridge','standing_calf_raises','standing_dumbbell_calf_raise','standing_dumbbell_press','superman','thigh_abductor','walking_treadmill','wide-grip_lat_pulldown'];
 
 window.EJERCICIOS = {
   // Calentamiento y estiramiento

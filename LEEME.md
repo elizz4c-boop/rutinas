@@ -8,7 +8,7 @@ rutinas/
 │   ├── app.js            ← lógica: calendario, casillas, logros, respaldo
 │   ├── app.css           ← diseño
 │   ├── ejercicios.js     ← biblioteca de ejercicios y sus suplentes sin máquina
-│   └── ejercicios.jpg    ← fotos (free-exercise-db, dominio público)
+│   └── dibujos.js        ← dibujos propios animados de cada ejercicio
 ├── c/
 │   └── p-8w4n2v/         ← un cliente = una carpeta
 │       ├── index.html    ← igual para todos
@@ -33,6 +33,7 @@ rutinas/
 ### Opcional en `config.js`
 
 - `comidas`: lista de comidas para marcar. Si no la pones, usa las 5 del plan (desayuno, colación, comida, snack antes del gym, cena).
+- `menu`: opciones de cada comida, por número (0 = la primera comida). Si está vacío, solo salen las casillas.
 - `motivos`: motivos del botón "Hoy no puedo entrenar". Ejemplo: `[['trabajo','💼 Trabajo'], ['otro','🤷 Otro']]`.
 
 ## Reglas de privacidad
@@ -54,8 +55,8 @@ En `app/ejercicios.js` agrega una línea:
 mi_ejercicio: { n:'Nombre en español', emo:'🤸', tip:'Consejo corto', sub:'otro_id' },
 ```
 
-- `emo`: un emoji, si no tiene foto.
-- `img`: solo si su foto ya está en `ejercicios.jpg`.
+- `emo`: un emoji, si no tiene dibujo.
+- `img`: solo si su dibujo ya está en `dibujos.js`.
 - `pesas:true`: muestra la casilla para anotar el peso.
 - `sub`: el ejercicio que se usa en modo "Sin máquinas".
 

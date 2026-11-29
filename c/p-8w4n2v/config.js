@@ -8,6 +8,15 @@ window.CLIENTE = {
   diasMeta: 5,                 // días completos por semana para "semana cumplida"
   agua: { min: 6, max: 8 },    // vasos al día
 
+  // Opciones de cada comida (0 = desayuno ... 4 = cena)
+  menu: {
+    0: ['Huevos revueltos con espinaca y jitomate + 2 tortillas', 'Avena con plátano y leche descremada o de almendra', 'Huevo cocido + pan integral con aguacate + fruta'],
+    1: ['Manzana + puñito de cacahuates', 'Plátano + puñito de almendras', 'Mango o papaya + cacahuates'],
+    2: ['Pollo asado + arroz + verduras', 'Pescado a la plancha + papa + ensalada', 'Carne magra o frijoles + tortillas + nopales'],
+    3: ['Yogur natural con fresas o plátano', 'Sándwich de pollo con lechuga y jitomate', 'Sándwich de atún con pepino'],
+    4: ['Tacos de pollo con verduras', 'Quesadillas de queso Oaxaca + ensalada', 'Sopa de verduras con pollo o huevo']
+  },
+
   reglas: [
     '🔁 2–3 series de 12–15',
     '🤏 Que te sobren 2–3 repeticiones',

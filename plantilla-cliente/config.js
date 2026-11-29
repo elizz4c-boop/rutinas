@@ -7,6 +7,9 @@ window.CLIENTE = {
   diasMeta: 5,                 // días completos por semana para "semana cumplida"
   agua: { min: 6, max: 8 },    // vasos al día
 
+  // Opciones de cada comida (opcional). 0 = desayuno ... 4 = cena
+  menu: {},
+
   reglas: [
     '🔁 2–3 series de 12–15',
     '🤏 Que te sobren 2–3 repeticiones',
