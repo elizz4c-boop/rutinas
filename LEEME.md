@@ -83,3 +83,11 @@ mi_ejercicio: { n:'Nombre en español', emo:'🤸', tip:'Consejo corto', sub:'ot
 | Habitica | Logros y juego | 9 insignias en "Mi semana" |
 
 Lo que **no** copiamos a propósito: contar calorías, pesarse, rankings contra otras personas y chats dentro de la app (por privacidad y porque hay menores de edad).
+
+### Carga progresiva (opcional)
+- `progresion: true` (junto con `reps: true`): debajo de cada ejercicio con pesas dice qué levantar hoy. Usa la vez pasada y el rango de reps de `d` (el último "6–10" que aparezca):
+  - Si llegó al tope del rango, sube ~2.5% (redondeado a 2.5 lb o 1 kg).
+  - Si quedó dentro del rango, repite el peso con 1 rep más.
+  - Si quedó 2 veces bajo el mínimo, baja ~10%.
+  - Si hoy le gana a la vez pasada, muestra 🏆.
+- `k` en un ejercicio de `dias`: guarda su historial aparte cuando el mismo `id` se usa en otra variante. Ejemplo: `{ id: 'jalon', k: 'jalon_cerrado', ... }`.

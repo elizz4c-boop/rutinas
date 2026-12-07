@@ -50,7 +50,8 @@
   // ---------- datos ----------
   function rec(w, i) { const k = iso(w), di = iso(addDays(w, i)); if (di < mem.start) mem.start = di; mem.w[k] = mem.w[k] || {}; mem.w[k][i] = mem.w[k][i] || { c: {}, w: 0, k: '', p: {} }; return mem.w[k][i]; }
   function peek(w, i) { return (mem.w[iso(w)] || {})[i]; }
-  function keyOf(it, j) { return it.id || ('x' + j); }
+  function keyOf(it, j) { return it.k || it.id || ('x' + j); }   // k: separa el historial de una variante (ej. jalón cerrado)
+  const NAME = {}; (C.dias || []).forEach(D => D.items.forEach((it, j) => { const k = keyOf(it, j); if (!NAME[k]) NAME[k] = it.n || (EJ[it.id] || {}).n; }));
 
   function item(i, j) {
     const it = C.dias[i].items[j], base = EJ[it.id] || {};
@@ -96,6 +97,27 @@
     const a = (weights()[id] || []).filter(x => x.f < beforeIso); return a.length ? a[a.length - 1] : null;
   }
   const setTxt = x => x.v + ' ' + UNI + (x.r ? ' × ' + x.r : '');
+
+  // ---------- carga progresiva: qué levantar hoy ----------
+  const STEP = UNI === 'lb' ? 2.5 : 1;
+  const fmt = n => +n.toFixed(1);
+  function repRange(d) { const m = [...(d || '').matchAll(/(\d+)\s*[–-]\s*(\d+)/g)].pop(); return m ? [+m[1], +m[2]] : null; }
+  function sugerencia(e, dayIso, r) {
+    const rg = repRange(e.d), a = (weights()[e.key] || []).filter(x => x.f < dayIso), last = a[a.length - 1];
+    const today = parseFloat(String((r.p || {})[e.key] || '').replace(',', '.')), todayR = parseInt((r.q || {})[e.key]);
+    if (last && !isNaN(today) && (today > last.v || (today === last.v && todayR > parseInt(last.r)))) return `<span class="sug pr">🏆 ¡Le ganaste a la vez pasada!</span>`;
+    if (!rg) return '';
+    const [lo, hi] = rg;
+    if (!last) return `<span class="sug">🆕 Busca un peso con el que llegues a <b>${lo}–${hi}</b> reps al fallo y anótalo.</span>`;
+    const v = last.v, rr = parseInt(last.r);
+    if (isNaN(rr)) return `<span class="sug">🎯 Hoy: <b>${v} ${UNI}</b> · anota tus reps para que te diga cuándo subir.</span>`;
+    if (rr >= hi) { let nv = Math.ceil(v * 1.025 / STEP) * STEP; if (nv <= v) nv = v + STEP;
+      return `<span class="sug up">🔼 ¡Sube! Hoy <b>${fmt(nv)} ${UNI}</b> (o el siguiente de la máquina) · meta <b>${lo}+</b> reps</span>`; }
+    if (rr >= lo) return `<span class="sug">➡️ Hoy: <b>${v} ${UNI}</b> · meta <b>${rr + 1}</b> reps o más</span>`;
+    const prev = a[a.length - 2];
+    if (prev && parseInt(prev.r) < lo && prev.v <= v) return `<span class="sug down">🔽 Baja a <b>${fmt(Math.round(v * 0.9 / STEP) * STEP)} ${UNI}</b> · meta <b>${lo}</b> reps con buena técnica</span>`;
+    return `<span class="sug">➡️ Repite <b>${v} ${UNI}</b> · meta llegar a <b>${lo}</b> reps</span>`;
+  }
 
   // ---------- círculo de metas ----------
   // Cada día suma: ejercicios hechos, comidas marcadas, vasos de agua (hasta la meta) y hábitos.
@@ -235,6 +257,7 @@
       if (e.pesas && mode === 'gym') {
         const last = lastSet(e.key, dayIso), q = r.q || {};
         h += `<div class="peso">🏋️ Peso <input inputmode="decimal" data-p="${e.key}" value="${r.p[e.key] || ''}" placeholder="${UNI}">${C.reps ? ` × <input class="reps" inputmode="numeric" data-q="${e.key}" value="${q[e.key] || ''}" placeholder="reps">` : ''} ${last ? `<span>La vez pasada: <b>${setTxt(last)}</b></span>` : ''}</div>`;
+        if (C.progresion) h += `<div class="prog" data-sug="${e.key}">${sugerencia(e, dayIso, r)}</div>`;
       }
       h += `</div>`;
     });
@@ -313,7 +336,7 @@
     if (!ids.length) out += `<p style="font-size:13.5px">Todavía no hay pesos anotados. 💪 Cuando anotes el peso de un ejercicio, aquí verás cómo vas subiendo.</p>`;
     ids.forEach(id => {
       const a = h[id], first = a[0].v, last = a[a.length - 1].v, max = Math.max(...a.map(x => x.v)), diff = +(last - first).toFixed(1);
-      out += `<div class="str"><span>${(EJ[id] || {}).n || id}<br><small style="color:var(--muted)">Inicio ${first} · Ahora ${setTxt(a[a.length - 1])} · Récord ${max} ${UNI}</small></span><span class="${diff > 0 ? 'up' : ''}">${diff > 0 ? '▲ +' + diff : diff < 0 ? diff : '='}</span></div>`;
+      out += `<div class="str"><span>${NAME[id] || (EJ[id] || {}).n || id}<br><small style="color:var(--muted)">Inicio ${first} · Ahora ${setTxt(a[a.length - 1])} · Récord ${max} ${UNI}</small></span><span class="${diff > 0 ? 'up' : ''}">${diff > 0 ? '▲ +' + diff : diff < 0 ? diff : '='}</span></div>`;
     });
     out += `</div><div class="panel"><h3>🧠 ¿Cuándo subo de peso?</h3><p style="font-size:13px;margin:0">${C.fuerzaTexto || 'Si terminas tus series y te sobran <b>más de 3 repeticiones</b> dos entrenos seguidos, sube <b>un poquito</b> con ayuda de tu instructor. Si no puedes terminar con buena técnica, baja el peso. Nunca al fallo.'}</p></div>`;
     if (C.pesoCorporal) out += viewPesoCorporal();
@@ -408,6 +431,10 @@
     if (t.hasAttribute('data-bw')) { const R = rec(wk, sel); const v = t.value.replace(',', '.').trim(); if (v) R.bw = v; else delete R.bw; save(); render(); }
     if (t.hasAttribute('data-goal')) { const v = t.value.replace(',', '.').trim(); if (v) mem.goal = v; else delete mem.goal; save(); render(); }
     if (t.dataset.p) { const R = rec(wk, sel); const v = t.value.replace(',', '.').trim(); if (v) R.p[t.dataset.p] = v; else delete R.p[t.dataset.p]; save(); }
+    if (C.progresion && (t.dataset.p || t.dataset.q)) {
+      const k = t.dataset.p || t.dataset.q, j = C.dias[sel].items.findIndex((it, n) => keyOf(it, n) === k), box = app.querySelector(`[data-sug="${k}"]`);
+      if (j >= 0 && box) box.innerHTML = sugerencia(item(sel, j), iso(addDays(wk, sel)), peek(wk, sel) || {});
+    }
     if (t.hasAttribute('data-ci-nota')) { const k = iso(wk); mem.ci[k] = mem.ci[k] || {}; mem.ci[k].nota = t.value.trim(); save(); render(); }
   });
 

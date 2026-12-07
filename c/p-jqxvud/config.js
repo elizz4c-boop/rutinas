@@ -10,6 +10,7 @@ window.CLIENTE = {
   unidad: 'lb',               // peso de los ejercicios
   unidadCuerpo: 'kg',         // peso corporal (báscula)
   reps: true,                 // anotar repeticiones junto al peso
+  progresion: true,           // decirle qué peso usar hoy según la vez pasada y su rango de reps
   pesoCorporal: true,
   ritmoPeso: 'Volumen limpio: sube de 0.2 a 0.4 kg por semana. Si subes menos 2 semanas seguidas, agrega 150 kcal (medio plátano + 1 vaso de leche). Si subes más de 0.5, quita 150.',
   descansos: [120, 180],
@@ -122,20 +123,20 @@ window.CLIENTE = {
     { titulo: 'JUEVES · Torso B: espalda ancha y hombros 🦅', color: '#efe9fb', nota: '⭐ = 2 series de trabajo. → = sin descanso con el siguiente.', items: [
       { id: 'bici', n: 'Calentamiento en bici', d: '5 min suave' },
       { id: 'pullover', d: '1 aprox. + 1 al fallo · 8–12 →' },
-      { id: 'jalon', n: 'Sin descanso: jalón con agarre cerrado', d: '1 al fallo · 6–10' },
+      { id: 'jalon', k: 'jalon_cerrado', n: 'Sin descanso: jalón con agarre cerrado', d: '1 al fallo · 6–10' },
       { id: 'remo_mancuerna', d: '⭐ 1 aprox. + 2 al fallo · 6–10 por lado' },
-      { id: 'press_pecho', n: 'Press de pecho en máquina (plano o declinado)', d: '⭐ 1 aprox. + 2 al fallo · 6–10' },
+      { id: 'press_pecho', k: 'press_pecho_b', n: 'Press de pecho en máquina (plano o declinado)', d: '⭐ 1 aprox. + 2 al fallo · 6–10' },
       { id: 'press_hombro', n: 'Press de hombro en máquina, agarre neutro', d: '1 serie a 1 rep del fallo · 8–10' },
       { id: 'laterales', d: '⭐ 2 al fallo · 10–15' },
       { id: 'face_pull', d: '1–2 al fallo · 12–15' },
       { id: 'curl_martillo', d: '1 al fallo · 8–12' },
-      { id: 'triceps', n: 'Tríceps en polea con barra en V', d: '1 al fallo · 8–12' }
+      { id: 'triceps', k: 'triceps_v', n: 'Tríceps en polea con barra en V', d: '1 al fallo · 8–12' }
     ]},
     { titulo: 'VIERNES · Pierna B: femoral y glúteo 🍑', color: '#ffeedd', items: [
       { id: 'bici', n: 'Calentamiento en bici', d: '5 min suave' },
       { id: 'curl_femoral', n: 'Curl femoral acostado', d: '⭐ 1 aprox. + 2 al fallo · 8–12' },
       { id: 'hip_thrust', d: '⭐ 1 aprox. + 2 al fallo · 8–12' },
-      { id: 'prensa', n: 'Prensa con pies altos', d: '1 al fallo · 10–12' },
+      { id: 'prensa', k: 'prensa_alta', n: 'Prensa con pies altos', d: '1 al fallo · 10–12' },
       { id: 'aductores', d: '1 al fallo · 12–15' },
       { id: 'pantorrillas', n: 'Pantorrilla de pie en máquina', d: '⭐ 2 al fallo · 10–15' },
       { id: 'plancha', d: '2 × 30–45 seg' }
