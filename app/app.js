@@ -14,6 +14,9 @@
   const UNI = C.unidad || 'kg';                // unidad del peso en los ejercicios
   const UNIC = C.unidadCuerpo || 'kg';         // unidad del peso corporal
   const BRAND = (C.marca && C.marca.color) || '#36b37e';
+  const AG = C.agenda || [];                   // horario del día: [{dias:[0..6], nombre, bloques:[{h, t, id?}]}]
+  const agendaFor = i => AG.find(a => a.dias.includes(i));
+  const agChecks = i => { const a = agendaFor(i); return a ? a.bloques.filter(b => b.id) : []; };
 
   // ---------- almacenamiento ----------
   const KEY = 'rutina:' + location.pathname;
@@ -104,6 +107,7 @@
       { k: '💧 Agua', c: '#4a90e2', d: Math.min(r.w || 0, AGUA.min), t: AGUA.min }
     ];
     if (HAB.length) P.push({ k: '✅ Hábitos', c: '#9b6bd6', d: HAB.filter(x => r.h && r.h[x[0]]).length, t: HAB.length });
+    if (AG.length) { const B = agChecks(i); P.push({ k: '📋 Mi día', c: '#e5534b', d: B.filter(b => r.ag && r.ag[b.id]).length, t: B.length }); }
     return P;
   }
   // días entre dos fechas, sin contar antes de empezar ni el futuro
@@ -182,6 +186,24 @@
       <span>${iso(wk) === iso(todayMon) ? 'Esta semana · ' : ''}${fecha(wk)} – ${fecha(end)}</span>
       <button data-a="next" aria-label="Semana siguiente" style="visibility:${iso(wk) >= iso(todayMon) ? 'hidden' : 'visible'}">▶</button></div>`;
     return h;
+  }
+
+  function calRow() {
+    let h = weekNav() + '<div class="cal">';
+    for (let i = 0; i < 7; i++) h += `<button data-day="${i}" class="${i === sel ? 'sel' : ''}"><span class="d">${DN[i]}</span><span class="n">${addDays(wk, i).getDate()}</span><span class="s">${status(wk, i)}</span></button>`;
+    return h + '</div>';
+  }
+  function viewDia() {
+    const A = agendaFor(sel), r = peek(wk, sel) || {}, B = agChecks(sel), n = B.filter(b => r.ag && r.ag[b.id]).length;
+    let h = calRow();
+    if (!A) return h + `<div class="panel"><p class="hint" style="margin:0">Este día no tiene horario.</p></div>`;
+    h += `<div class="dayhead" style="background:#fdeceb"><h2>📋 ${A.nombre}</h2><p>${DNL[sel]} ${fecha(addDays(wk, sel))} · ${n} de ${B.length} metas del horario</p>${A.nota ? `<p>${A.nota}</p>` : ''}<div class="bar"><i style="width:${B.length ? Math.round(n / B.length * 100) : 0}%;background:#e5534b"></i></div></div>
+      <div class="panel agenda">`;
+    A.bloques.forEach(b => {
+      const ok = b.id && r.ag && r.ag[b.id];
+      h += `<div class="ag ${b.id ? 'meta' : ''} ${ok ? 'on' : ''}"><span class="hr">${b.h || ''}</span><span class="tx">${b.t}${b.s ? `<small>${b.s}</small>` : ''}</span>${b.id ? `<button class="agc" data-ag="${b.id}" aria-label="Marcar">${ok ? '✓' : ''}</button>` : ''}</div>`;
+    });
+    return h + `</div><p class="hint" style="margin:0 4px 10px">Las comidas y los ejercicios se marcan en "Hoy". Aquí marcas lo demás de tu horario.</p>`;
   }
 
   function viewHoy() {
@@ -317,13 +339,13 @@
   }
 
   function render() {
-    const views = { hoy: viewHoy, semana: viewSemana, fuerza: viewFuerza };
+    const views = { hoy: viewHoy, dia: viewDia, semana: viewSemana, fuerza: viewFuerza };
     app.innerHTML = `<div class="wrap">
       <header>${C.marca && C.marca.nombre ? `<div class="brand">${C.marca.nombre}</div>` : ''}<h1>💪 Mi rutina${C.nombre ? ', ' + C.nombre : ''}</h1><p>${C.subtitulo || 'Marca cada ejercicio cuando lo termines.'}</p></header>
       ${views[tab]()}
       <footer>Tus datos se guardan solo en este teléfono.<br>Material educativo; no sustituye la consulta médica.</footer></div>
       <nav class="tabs"><div>
-        ${[['hoy', '📅', 'Hoy'], ['semana', '🏅', 'Mi semana'], ['fuerza', '📈', 'Mi fuerza']].map(([t, e, l]) => `<button data-tab="${t}" class="${tab === t ? 'on' : ''}"><span>${e}</span>${l}</button>`).join('')}
+        ${[['hoy', '📅', 'Hoy']].concat(AG.length ? [['dia', '📋', 'Mi día']] : [], [['semana', '🏅', 'Mi semana'], ['fuerza', '📈', 'Mi fuerza']]).map(([t, e, l]) => `<button data-tab="${t}" class="${tab === t ? 'on' : ''}"><span>${e}</span>${l}</button>`).join('')}
         <button data-a="timer"><span>⏱️</span>Descanso</button>
       </div></nav>
       <div class="timer" id="timer"><div class="sheet"><h3 style="margin:0">⏱️ Descanso</h3><div class="big" id="tt">0:00</div>
@@ -359,6 +381,7 @@
     else if (d.a === 'unskip') { const R = rec(wk, sel); delete R.skip; save(); }
     else if (d.mode) { mode = d.mode; mem.mode = mode; save(); }
     else if (d.tab) { tab = d.tab; window.scrollTo(0, 0); }
+    else if (d.ag) { const R = rec(wk, sel); R.ag = R.ag || {}; if (R.ag[d.ag]) delete R.ag[d.ag]; else R.ag[d.ag] = true; save(); }
     else if (d.hab) { const R = rec(wk, sel); R.h = R.h || {}; if (R.h[d.hab]) delete R.h[d.hab]; else R.h[d.hab] = true; save(); }
     else if (d.k) { const R = rec(wk, sel); R.c[d.k] = !R.c[d.k]; if (!R.c[d.k]) delete R.c[d.k]; save(); }
     else if (d.water) { const R = rec(wk, sel), i = +d.water; R.w = R.w === i ? i - 1 : i; save(); }

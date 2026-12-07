@@ -16,24 +16,63 @@ window.CLIENTE = {
   fuerzaTexto: 'Gánale al cuaderno: cuando llegues al <b>tope del rango</b> de repeticiones con técnica estricta, sube <b>2.5–5%</b> de peso la próxima vez. Si no llegas al mínimo del rango, baja un poco. Cada 6–8 semanas, una semana de descarga: mitad de peso y sin llegar al fallo.',
   motivos: [['trabajo', '💼 Trabajo'], ['cansancio', '😴 Mucho cansancio'], ['dolor', '🩹 Me duele algo'], ['otro', '🤷 Otro']],
 
-  comidas: ['🌅 Desayuno', '🍲 Comida', '🥤 Merienda', '🏋️ Antes de entrenar', '🌙 Cena'],
+  comidas: ['🌅 Desayuno 4:15', '🥤 Merienda 9:30', '🍱 Comida 12:00', '🍌 Snack 2:30', '🍲 Comida fuerte 5:15', '🌙 Cena 9:40'],
   menu: {
     0: ['2 huevos + 1 taza de claras · 3 tortillas · 1 plátano · 1 vaso de leche',
         'Avena (¾ taza) con leche y plátano + 2 huevos + 1 taza de claras',
         'Omelette de 2 huevos y claras con queso · 2 tortillas · fruta · 1 vaso de leche'],
-    1: ['200 g de pollo · 1½ tazas de arroz · 1 taza de frijoles · brócoli y zanahoria',
-        '170 g de carne de res · 350 g de papa · ½ taza de frijoles · verduras',
-        '220 g de tilapia · 1½ tazas de arroz · 1 taza de frijoles · verduras + 1 cda de aceite'],
-    2: ['Batido: 1 scoop de proteína con leche + 1 plátano',
+    1: ['Batido: 1 scoop de proteína con leche + 1 plátano',
         'Yogur griego alto en proteína + manzana o 2 mandarinas',
         '1 lata de atún con 3 tortillas + fruta'],
+    2: ['150 g de pollo · 1 taza de arroz · ½ taza de frijoles · verduras (para llevar)',
+        '4 tacos de carne de res (150 g) · ½ taza de frijoles',
+        '150 g de tilapia · 1 taza de arroz · verduras'],
     3: ['Quesadilla de 2 tortillas con 1 dedo de queso + 1 plátano',
         'Barrita de proteína + 1 plátano',
         '2 tortillas o pan con crema de cacahuate + 1 plátano'],
-    4: ['170 g de salmón · 350 g de papa · verduras',
-        '1½ tazas de espagueti con 170 g de carne molida 90/10 · verduras',
-        '200 g de pollo en 4 tacos · ½ taza de frijoles · verduras']
+    4: ['200 g de pollo · 1 taza de arroz · 1 taza de frijoles · brócoli y zanahoria',
+        '170 g de carne de res · 300 g de papa · ½ taza de frijoles · verduras',
+        '1½ tazas de espagueti con 170 g de carne molida 90/10 · verduras'],
+    5: ['170 g de salmón o tilapia · 150–200 g de papa · verduras',
+        'Omelette de 2 huevos + claras · 2 tortillas · verduras',
+        'Si es muy tarde: batido de proteína con leche']
   },
+
+  // Mi día: horario. Los bloques con id se marcan y cuentan en el círculo.
+  agenda: [
+    { dias: [0, 1, 2, 3, 4], nombre: 'Día de trabajo', nota: 'Si sales a las 4 o 5, recorre todo lo de la tarde. Lo importante: comer, entrenar, bañarte y dormir 6 h o más.', bloques: [
+      { h: '4:00', t: '⏰ Despertar · creatina, multi y omega', id: 'despertar' },
+      { h: '4:15', t: '🌅 Desayuno' },
+      { h: '4:30–6:00', t: '🇺🇸 Manejo: inglés en voz alta', s: 'Repite frases, no solo escuches', id: 'ingles' },
+      { h: '7:00', t: '💼 Trabajo' },
+      { h: '9:30', t: '🥤 Descanso: merienda' },
+      { h: '12:00', t: '🍱 Descanso: comida' },
+      { h: '2:30', t: '🍌 Descanso: snack' },
+      { h: '3:30–5:00', t: '🎧 Manejo de regreso: audio de negocios', id: 'audio_negocio' },
+      { h: '5:00–5:30', t: '🍲 Comida fuerte (antes de entrenar)' },
+      { h: '5:30–6:45', t: '📚 Estudio de negocios', s: 'Mientras bajas la comida', id: 'estudio' },
+      { h: '6:55', t: '🚗 Al gym (4 min)' },
+      { h: '7:00–8:30', t: '🏋️ Gym · se marca en "Hoy"', s: 'Miércoles: descanso activo' },
+      { h: '8:45–9:30', t: '🚿 Baño (30–45 min)' },
+      { h: '9:40', t: '🌙 Cena' },
+      { h: '10:00', t: '📖 Lectura ligera 15 min', id: 'lectura' },
+      { h: '10:15', t: '😴 A dormir', id: 'dormir' }
+    ]},
+    { dias: [5], nombre: 'Sábado', nota: 'Unos sábados hay detailing; otros, gym en la mañana y luego pendientes.', bloques: [
+      { h: 'Mañana', t: '🏋️ Gym o 🚗 detailing' },
+      { h: '', t: '🍽️ Tus 6 comidas, aunque estés trabajando' },
+      { h: 'Tarde', t: '📋 Pendientes' },
+      { h: '1 h', t: '🎬 Edición', id: 'edicion' },
+      { h: '1–2 h', t: '📚 Estudio largo', id: 'estudio' },
+      { h: '30 min', t: '🇺🇸 Inglés', id: 'ingles' }
+    ]},
+    { dias: [6], nombre: 'Domingo libre', nota: 'Descansa de verdad y prepara la semana.', bloques: [
+      { h: '1 h', t: '🍱 Preparar comidas de la semana', id: 'meal_prep' },
+      { h: '1 h', t: '🎬 Edición', id: 'edicion' },
+      { h: '15 min', t: '🗓️ Planear la semana', id: 'planear' },
+      { h: 'Noche', t: '😴 Dormir temprano (la alarma es a las 4)', id: 'dormir' }
+    ]}
+  ],
 
   habitos: [['creatina', '💊 Creatina 5 g'], ['multi', '💙 Multivitamínico'], ['omega', '🐟 Omega 3'],
             ['proteina', '🥩 Llegué a mi proteína'], ['sueno', '😴 Dormí 7–9 h'], ['pasos', '🚶 8,000+ pasos']],
