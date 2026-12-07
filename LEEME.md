@@ -35,6 +35,16 @@ rutinas/
 - `comidas`: lista de comidas para marcar. Si no la pones, usa las 5 del plan (desayuno, colación, comida, snack antes del gym, cena).
 - `menu`: opciones de cada comida, por número (0 = la primera comida). Si está vacío, solo salen las casillas.
 - `motivos`: motivos del botón "Hoy no puedo entrenar". Ejemplo: `[['trabajo','💼 Trabajo'], ['otro','🤷 Otro']]`.
+- `habitos`: casillas diarias extra, como `[['creatina','💊 Creatina 5 g'], ['sueno','😴 Dormí 7–9 h']]`.
+- `pesoCorporal: true`: muestra "Mi peso de hoy" y, en "Mi fuerza", el promedio semanal con su meta. La meta la escribe el cliente en su teléfono.
+- `unidad` (peso de los ejercicios) y `unidadCuerpo` (báscula): `'kg'` o `'lb'`.
+- `reps: true`: pide las repeticiones junto al peso.
+- `modoCasa: false`: oculta el botón "Sin máquinas".
+- `descansos`: segundos del cronómetro, por ejemplo `[120, 180]`.
+- `fuerzaTexto` y `ritmoPeso`: textos de "¿Cuándo subo de peso?" y del peso corporal.
+
+### Círculo de metas
+Sale solo en "Mi semana" (grande) y en "Hoy" (chico). Junta ejercicios, comidas, agua (hasta la meta mínima) y hábitos. Cuenta solo los días que ya pasaron desde que la persona empezó, y muestra la semana, el mes y el total.
 
 ## Reglas de privacidad
 

@@ -113,3 +113,25 @@ nav.tabs button.on { color:var(--brand); font-weight:700; }
 .timer .sheet { background:#fff; width:100%; max-width:520px; border-radius:20px 20px 0 0; padding:18px 16px 26px; text-align:center; }
 .timer .big { font-size:56px; font-weight:800; margin:6px 0 12px; font-variant-numeric:tabular-nums; }
 footer { font-size:11px; color:#9aa2ab; text-align:center; margin-top:14px; line-height:1.5; }
+
+/* círculo de metas, hábitos y peso corporal */
+.dayhead { position:relative; }
+.dayhead.hasring { padding-right:86px; min-height:84px; }
+.dayhead .mini { position:absolute; right:10px; top:50%; transform:translateY(-50%); width:66px; height:66px; background:rgba(255,255,255,.75); border-radius:50%; }
+.ring { display:block; width:100%; height:100%; }
+.ringbox { display:flex; align-items:center; gap:14px; }
+.ringbox .ring { width:150px; height:150px; flex-shrink:0; }
+.rleg { flex:1; display:flex; flex-direction:column; gap:8px; font-size:13px; min-width:0; }
+.rleg div { display:flex; align-items:center; gap:6px; }
+.rleg i { width:10px; height:10px; border-radius:50%; flex-shrink:0; }
+.rleg b { margin-left:auto; }
+.periods { display:grid; grid-template-columns:repeat(3,1fr); gap:6px; margin-top:12px; text-align:center; }
+.periods div { background:var(--soft); border-radius:12px; padding:8px 4px; font-size:11.5px; color:var(--muted); }
+.periods b { display:block; font-size:20px; color:var(--ink); }
+.habs { display:grid; grid-template-columns:1fr 1fr; gap:6px; }
+.habs button { display:flex; align-items:center; gap:8px; border:2px solid var(--line); background:#fff; border-radius:12px; padding:9px 8px; font:inherit; font-size:13px; text-align:left; color:inherit; }
+.habs button.on { border-color:#c9b6ef; background:#f4effd; }
+.habs .mc { width:22px; height:22px; border-radius:7px; border:2px solid #c3ccd6; display:inline-flex; align-items:center; justify-content:center; color:#fff; font-weight:800; flex-shrink:0; }
+.habs button.on .mc { background:#9b6bd6; border-color:#9b6bd6; }
+.peso input.reps { width:62px; }
+.str small.up, .str .up { color:#1f7a50; font-weight:700; }

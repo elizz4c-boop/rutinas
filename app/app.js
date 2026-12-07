@@ -10,6 +10,10 @@
   const MES = ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
   const AGUA = C.agua || { min: 6, max: 8 };
   const META = C.diasMeta || 5;
+  const HAB = C.habitos || [];                 // [[id, texto], ...] casillas diarias opcionales
+  const UNI = C.unidad || 'kg';                // unidad del peso en los ejercicios
+  const UNIC = C.unidadCuerpo || 'kg';         // unidad del peso corporal
+  const BRAND = (C.marca && C.marca.color) || '#36b37e';
 
   // ---------- almacenamiento ----------
   const KEY = 'rutina:' + location.pathname;
@@ -33,7 +37,7 @@
   const today = new Date(), todayMon = monday(today), todayIdx = (today.getDay() + 6) % 7;
   if (!mem.start) { mem.start = iso(today); save(); }
 
-  let wk = todayMon, sel = todayIdx, tab = 'hoy', mode = mem.mode || 'gym', skipOpen = false, menuOpen = -1;
+  let wk = todayMon, sel = todayIdx, tab = 'hoy', mode = C.modoCasa === false ? 'gym' : (mem.mode || 'gym'), skipOpen = false, menuOpen = -1;
   const MENU = C.menu || {};
   const COMIDAS = C.comidas || ['🌅 Desayuno', '🍎 Colación', '🍲 Comida', '🥪 Snack antes del gym', '🌙 Cena'];
   const MOTIVOS = C.motivos || [['trabajo', '💼 Trabajo'], ['escuela', '📚 Escuela'], ['cansancio', '😴 Mucho cansancio'], ['dolor', '🩹 Me duele algo'], ['otro', '🤷 Otro']];
@@ -41,7 +45,7 @@
   const mealsCount = r => r && r.f ? Object.keys(r.f).filter(k => r.f[k] && +k < COMIDAS.length).length : 0;
 
   // ---------- datos ----------
-  function rec(w, i) { const k = iso(w); mem.w[k] = mem.w[k] || {}; mem.w[k][i] = mem.w[k][i] || { c: {}, w: 0, k: '', p: {} }; return mem.w[k][i]; }
+  function rec(w, i) { const k = iso(w), di = iso(addDays(w, i)); if (di < mem.start) mem.start = di; mem.w[k] = mem.w[k] || {}; mem.w[k][i] = mem.w[k][i] || { c: {}, w: 0, k: '', p: {} }; return mem.w[k][i]; }
   function peek(w, i) { return (mem.w[iso(w)] || {})[i]; }
   function keyOf(it, j) { return it.id || ('x' + j); }
 
@@ -78,16 +82,58 @@
     Object.keys(mem.w).sort().forEach(k => {
       const wkD = fromIso(k);
       Object.keys(mem.w[k]).forEach(i => {
-        const p = mem.w[k][i].p || {};
-        Object.keys(p).forEach(id => { const v = parseFloat(p[id]); if (!isNaN(v)) (h[id] = h[id] || []).push({ f: iso(addDays(wkD, +i)), v }); });
+        const p = mem.w[k][i].p || {}, q = mem.w[k][i].q || {};
+        Object.keys(p).forEach(id => { const v = parseFloat(p[id]); if (!isNaN(v)) (h[id] = h[id] || []).push({ f: iso(addDays(wkD, +i)), v, r: q[id] || '' }); });
       });
     });
     Object.values(h).forEach(a => a.sort((x, y) => x.f < y.f ? -1 : 1));
     return h;
   }
-  function lastWeight(id, beforeIso) {
-    const a = (weights()[id] || []).filter(x => x.f < beforeIso); return a.length ? a[a.length - 1].v : null;
+  function lastSet(id, beforeIso) {
+    const a = (weights()[id] || []).filter(x => x.f < beforeIso); return a.length ? a[a.length - 1] : null;
   }
+  const setTxt = x => x.v + ' ' + UNI + (x.r ? ' × ' + x.r : '');
+
+  // ---------- círculo de metas ----------
+  // Cada día suma: ejercicios hechos, comidas marcadas, vasos de agua (hasta la meta) y hábitos.
+  function dayParts(w, i) {
+    const r = peek(w, i) || { c: {}, w: 0 };
+    const P = [
+      { k: '💪 Entreno', c: BRAND, d: doneCount(r, i), t: C.dias[i].items.length },
+      { k: '🍽️ Comidas', c: '#f2994a', d: mealsCount(r), t: COMIDAS.length },
+      { k: '💧 Agua', c: '#4a90e2', d: Math.min(r.w || 0, AGUA.min), t: AGUA.min }
+    ];
+    if (HAB.length) P.push({ k: '✅ Hábitos', c: '#9b6bd6', d: HAB.filter(x => r.h && r.h[x[0]]).length, t: HAB.length });
+    return P;
+  }
+  // días entre dos fechas, sin contar antes de empezar ni el futuro
+  function daysIn(from, to) {
+    const out = [], s = fromIso(mem.start);
+    let d = new Date(from.getFullYear(), from.getMonth(), from.getDate()); if (d < s) d = s;
+    while (iso(d) <= iso(to) && iso(d) <= iso(today)) { out.push([monday(d), (d.getDay() + 6) % 7]); d = addDays(d, 1); }
+    return out;
+  }
+  function sumParts(days) {
+    let acc = null;
+    days.forEach(([w, i]) => { const P = dayParts(w, i); if (!acc) acc = P.map(p => ({ ...p, d: 0, t: 0 })); P.forEach((p, j) => { acc[j].d += p.d; acc[j].t += p.t; }); });
+    return acc;
+  }
+  const ratio = p => p.t ? Math.min(1, p.d / p.t) : 0;
+  const pct = P => P && P.length ? Math.round(P.reduce((a, p) => a + ratio(p), 0) / P.length * 100) : 0;
+  function ring(parts, size, sw, label) {
+    const c = size / 2;
+    let s = `<svg class="ring" viewBox="0 0 ${size} ${size}" aria-hidden="true">`;
+    parts.forEach((p, i) => {
+      const r = c - sw / 2 - i * (sw + 3); if (r <= sw) return;
+      const L = 2 * Math.PI * r, v = Math.max(0.001, ratio(p));
+      s += `<circle cx="${c}" cy="${c}" r="${r}" fill="none" stroke="${p.c}" stroke-opacity=".16" stroke-width="${sw}"/>`
+        + `<circle cx="${c}" cy="${c}" r="${r}" fill="none" stroke="${p.c}" stroke-width="${sw}" stroke-linecap="round" stroke-dasharray="${(L * v).toFixed(1)} ${L.toFixed(1)}" transform="rotate(-90 ${c} ${c})"/>`;
+    });
+    if (label !== undefined) s += `<text x="${c}" y="${c}" text-anchor="middle" dominant-baseline="central" font-size="${Math.round(size * 0.17)}" font-weight="800" fill="#2f3640">${label}</text>`;
+    return s + '</svg>';
+  }
+  const weekDays = w => daysIn(w, addDays(w, 6));
+  const monthDays = () => daysIn(new Date(today.getFullYear(), today.getMonth(), 1), today);
   function streak() {
     let w = todayMon, n = 0;
     if (weekStats(w).full < META) w = addDays(w, -7); // la semana actual aún puede completarse
@@ -144,8 +190,8 @@
     let h = weekNav() + '<div class="cal">';
     for (let i = 0; i < 7; i++) h += `<button data-day="${i}" class="${i === sel ? 'sel' : ''}"><span class="d">${DN[i]}</span><span class="n">${addDays(wk, i).getDate()}</span><span class="s">${status(wk, i)}</span></button>`;
     h += `</div><div class="legend"><span>✅ completo</span><span>🟡 a medias</span><span>⏸️ avisé que no pude</span><span>❌ no lo hice</span><span>⬜ pendiente</span></div>
-      <div class="seg"><button data-mode="gym" class="${mode === 'gym' ? 'on' : ''}">🏋️ En el gym</button><button data-mode="casa" class="${mode === 'casa' ? 'on' : ''}">🏠 Sin máquinas</button></div>
-      <div class="dayhead" style="background:${D.color}"><h2>${D.titulo}</h2>
+      ${C.modoCasa === false ? '' : `<div class="seg"><button data-mode="gym" class="${mode === 'gym' ? 'on' : ''}">🏋️ En el gym</button><button data-mode="casa" class="${mode === 'casa' ? 'on' : ''}">🏠 Sin máquinas</button></div>`}
+      <div class="dayhead hasring" style="background:${D.color}"><div class="mini" title="Metas del día">${(() => { const P = dayParts(wk, sel); return ring([{ c: BRAND, d: P.reduce((a, p) => a + ratio(p), 0), t: P.length }], 66, 7, pct(P) + '%'); })()}</div><h2>${D.titulo}</h2>
       <p>${DNL[sel]} ${fecha(addDays(wk, sel))} · ${done} de ${total} hechos ${done === total ? '🎉' : ''}</p>
       ${D.nota ? `<p>${D.nota}</p>` : ''}<div class="bar"><i style="width:${Math.round(done / total * 100)}%"></i></div></div>`;
     if (r.skip) {
@@ -165,8 +211,8 @@
         <div class="body"><div class="txt"><div class="name">${e.n}</div><div class="dose">${e.d || ''}</div>${e.tip ? `<div class="tip">💡 ${e.tip}</div>` : ''}</div>
         <button class="check" data-k="${e.key}" aria-label="Marcar hecho">${ok ? '✓' : ''}</button></div>`;
       if (e.pesas && mode === 'gym') {
-        const last = lastWeight(e.key, dayIso);
-        h += `<div class="peso">🏋️ Peso usado <input inputmode="decimal" data-p="${e.key}" value="${r.p[e.key] || ''}" placeholder="kg"> ${last !== null ? `<span>La vez pasada: <b>${last}</b></span>` : ''}</div>`;
+        const last = lastSet(e.key, dayIso), q = r.q || {};
+        h += `<div class="peso">🏋️ Peso <input inputmode="decimal" data-p="${e.key}" value="${r.p[e.key] || ''}" placeholder="${UNI}">${C.reps ? ` × <input class="reps" inputmode="numeric" data-q="${e.key}" value="${q[e.key] || ''}" placeholder="reps">` : ''} ${last ? `<span>La vez pasada: <b>${setTxt(last)}</b></span>` : ''}</div>`;
       }
       h += `</div>`;
     });
@@ -181,6 +227,8 @@
           return `<div class="mrow"><button data-meal="${i}" class="${f[i] ? 'on' : ''}"><span class="mc">${f[i] ? '✓' : ''}</span>${m}</button>${op.length ? `<button class="mopt" data-menu="${i}" aria-label="Ver opciones">${menuOpen === i ? '▲' : '📖'}</button>` : ''}</div>${menuOpen === i && op.length ? `<div class="mlist">${op.map((o, j) => `<button data-op="${i}:${j}" class="${r.mo && r.mo[i] === j ? 'on' : ''}">${r.mo && r.mo[i] === j ? '✓ ' : ''}${o}</button>`).join('')}</div>` : ''}`;
         }).join('')}</div>
       </div>
+      ${HAB.length ? `<div class="panel"><h3>✅ Mis hábitos de hoy (${HAB.filter(x => r.h && r.h[x[0]]).length} de ${HAB.length})</h3><div class="habs">${HAB.map(([id, t]) => `<button data-hab="${id}" class="${r.h && r.h[id] ? 'on' : ''}"><span class="mc">${r.h && r.h[id] ? '✓' : ''}</span>${t}</button>`).join('')}</div></div>` : ''}
+      ${C.pesoCorporal ? `<div class="panel"><h3>⚖️ Mi peso de hoy</h3><p class="hint">En la mañana, en ayunas, después del baño. Lo que cuenta es el promedio de la semana, no un día.</p><div class="peso" style="padding:0">Peso <input inputmode="decimal" data-bw value="${r.bw || ''}" placeholder="${UNIC}"> ${UNIC}</div></div>` : ''}
       <div class="panel"><h3>🩹 ¿Te dolió algo este día?</h3><div class="pick bad">
         ${[['no', '😊 No'], ['poco', '😐 Poquito'], ['si', '😣 Sí']].map(([v, t]) => `<button data-pain="${v}" data-v="${v}" class="${r.k === v ? 'on' : ''}">${t}</button>`).join('')}
       </div></div>`;
@@ -198,6 +246,8 @@
       t += `${status(wk, i)} ${DNL[i]}: ${ent} · 🍽️${mealsCount(r)}/${COMIDAS.length} · 💧${r ? r.w : 0} vasos${pain}\n`;
     }
     t += `\nDías completos: ${s.full} (meta ${META}) · Comidas completas: ${s.meals}/7 días · Racha: ${streak()} semanas`;
+    t += `\n🎯 Metas de la semana: ${pct(sumParts(weekDays(wk)))}%`;
+    if (C.pesoCorporal) { const a = bwAvg(wk); if (a) t += ` · ⚖️ Promedio: ${a} ${UNIC}`; }
     const lab = { 1: '😴', 2: '😐', 3: '🙂', 4: '😄' };
     if (ci.e || ci.s || ci.a) t += `\nEnergía ${lab[ci.e] || '–'} · Sueño ${lab[ci.s] || '–'} · Ánimo ${lab[ci.a] || '–'}`;
     if (ci.nota) t += `\nNota: ${ci.nota}`;
@@ -207,7 +257,13 @@
   function viewSemana() {
     const s = weekStats(wk), ci = mem.ci[iso(wk)] || {};
     const pick = (f, label) => `<p class="hint" style="margin:8px 0 4px">${label}</p><div class="pick">${[1, 2, 3, 4].map(v => `<button data-ci="${f}" data-v="${v}" class="${ci[f] === v ? 'on' : ''}">${['😴', '😐', '🙂', '😄'][v - 1]}</button>`).join('')}</div>`;
+    const PW = sumParts(weekDays(wk)), PM = sumParts(monthDays()), PT = sumParts(daysIn(fromIso(mem.start), today));
     let h = weekNav() + `
+      <div class="panel"><h3>🎯 Mis metas de la semana</h3>
+        <div class="ringbox">${ring(PW || dayParts(wk, 0).map(p => ({ ...p, d: 0 })), 160, 11, pct(PW) + '%')}
+          <div class="rleg">${(PW || dayParts(wk, 0).map(p => ({ ...p, d: 0, t: 0 }))).map(p => `<div><i style="background:${p.c}"></i>${p.k}<b>${Math.round(ratio(p) * 100)}%</b></div>`).join('')}</div></div>
+        <div class="periods"><div><b>${pct(PW)}%</b>esta semana</div><div><b>${pct(PM)}%</b>este mes</div><div><b>${pct(PT)}%</b>desde que empecé</div></div>
+        <p class="hint" style="margin:8px 0 0">Cada casilla que marcas llena tu círculo. Cuenta solo los días que ya pasaron.</p></div>
       <div class="panel"><h3>📊 Mi semana</h3><div class="stats">
         <div><b>${s.full}/${META}</b>días completos</div><div><b>${s.meals}/7</b>días con ${COMIDAS.length} comidas</div>
         <div><b>${s.hyd}/7</b>días con agua</div><div><b>${streak()}</b>semanas seguidas</div>
@@ -235,10 +291,29 @@
     if (!ids.length) out += `<p style="font-size:13.5px">Todavía no hay pesos anotados. 💪 Cuando anotes el peso de un ejercicio, aquí verás cómo vas subiendo.</p>`;
     ids.forEach(id => {
       const a = h[id], first = a[0].v, last = a[a.length - 1].v, max = Math.max(...a.map(x => x.v)), diff = +(last - first).toFixed(1);
-      out += `<div class="str"><span>${(EJ[id] || {}).n || id}<br><small style="color:var(--muted)">Inicio ${first} · Ahora ${last} · Récord ${max}</small></span><span class="${diff > 0 ? 'up' : ''}">${diff > 0 ? '▲ +' + diff : diff < 0 ? diff : '='}</span></div>`;
+      out += `<div class="str"><span>${(EJ[id] || {}).n || id}<br><small style="color:var(--muted)">Inicio ${first} · Ahora ${setTxt(a[a.length - 1])} · Récord ${max} ${UNI}</small></span><span class="${diff > 0 ? 'up' : ''}">${diff > 0 ? '▲ +' + diff : diff < 0 ? diff : '='}</span></div>`;
     });
-    out += `</div><div class="panel"><h3>🧠 ¿Cuándo subo de peso?</h3><p style="font-size:13px;margin:0">Si terminas tus series y te sobran <b>más de 3 repeticiones</b> dos entrenos seguidos, sube <b>un poquito</b> con ayuda de tu instructor. Si no puedes terminar con buena técnica, baja el peso. Nunca al fallo.</p></div>`;
+    out += `</div><div class="panel"><h3>🧠 ¿Cuándo subo de peso?</h3><p style="font-size:13px;margin:0">${C.fuerzaTexto || 'Si terminas tus series y te sobran <b>más de 3 repeticiones</b> dos entrenos seguidos, sube <b>un poquito</b> con ayuda de tu instructor. Si no puedes terminar con buena técnica, baja el peso. Nunca al fallo.'}</p></div>`;
+    if (C.pesoCorporal) out += viewPesoCorporal();
     return out;
+  }
+
+  // promedio semanal del peso corporal
+  function bwAvg(w) {
+    const v = []; for (let i = 0; i < 7; i++) { const r = peek(w, i), x = r && parseFloat(r.bw); if (x && !isNaN(x)) v.push(x); }
+    return v.length ? +(v.reduce((a, b) => a + b, 0) / v.length).toFixed(1) : null;
+  }
+  function viewPesoCorporal() {
+    const rows = []; let w = todayMon;
+    for (let n = 0; n < 12 && iso(addDays(w, 6)) >= mem.start; n++, w = addDays(w, -7)) { const a = bwAvg(w); if (a) rows.push([w, a]); }
+    let h = `<div class="panel"><h3>⚖️ Mi peso corporal (promedio por semana)</h3>${C.ritmoPeso ? `<p class="hint">${C.ritmoPeso}</p>` : ''}
+      <div class="peso" style="padding:0 0 8px">🎯 Mi meta <input inputmode="decimal" data-goal value="${mem.goal || ''}" placeholder="${UNIC}"> ${UNIC}</div>`;
+    if (!rows.length) h += `<p style="font-size:13.5px;margin:0">Todavía no hay pesos. Anótalo en "Hoy" cada mañana.</p>`;
+    rows.forEach(([w, a], j) => {
+      const prev = rows[j + 1] ? rows[j + 1][1] : null, d = prev !== null ? +(a - prev).toFixed(1) : null;
+      h += `<div class="str"><span>${fecha(w)} – ${fecha(addDays(w, 6))}<br><small style="color:var(--muted)">${mem.goal ? 'Faltan ' + Math.abs(+(parseFloat(mem.goal) - a).toFixed(1)) + ' ' + UNIC : ''}</small></span><span><b>${a} ${UNIC}</b> ${d !== null ? `<small class="${d > 0 ? 'up' : ''}">${d > 0 ? '▲ +' : d < 0 ? '▼ ' : '= '}${d !== 0 ? d : ''}</small>` : ''}</span></div>`;
+    });
+    return h + '</div>';
   }
 
   function render() {
@@ -252,7 +327,7 @@
         <button data-a="timer"><span>⏱️</span>Descanso</button>
       </div></nav>
       <div class="timer" id="timer"><div class="sheet"><h3 style="margin:0">⏱️ Descanso</h3><div class="big" id="tt">0:00</div>
-        <div class="btns"><button data-t="60">60 seg</button><button data-t="90">90 seg</button><button data-a="tclose">Cerrar</button></div></div></div>`;
+        <div class="btns">${(C.descansos || [60, 90]).map(t => `<button data-t="${t}">${t % 60 ? t + ' seg' : t / 60 + ' min'}</button>`).join('')}<button data-a="tclose">Cerrar</button></div></div></div>`;
   }
 
   // ---------- eventos ----------
@@ -284,6 +359,7 @@
     else if (d.a === 'unskip') { const R = rec(wk, sel); delete R.skip; save(); }
     else if (d.mode) { mode = d.mode; mem.mode = mode; save(); }
     else if (d.tab) { tab = d.tab; window.scrollTo(0, 0); }
+    else if (d.hab) { const R = rec(wk, sel); R.h = R.h || {}; if (R.h[d.hab]) delete R.h[d.hab]; else R.h[d.hab] = true; save(); }
     else if (d.k) { const R = rec(wk, sel); R.c[d.k] = !R.c[d.k]; if (!R.c[d.k]) delete R.c[d.k]; save(); }
     else if (d.water) { const R = rec(wk, sel), i = +d.water; R.w = R.w === i ? i - 1 : i; save(); }
     else if (d.pain) { const R = rec(wk, sel); R.k = R.k === d.pain ? '' : d.pain; save(); }
@@ -305,6 +381,9 @@
   });
   app.addEventListener('change', ev => {
     const t = ev.target;
+    if (t.dataset.q) { const R = rec(wk, sel); R.q = R.q || {}; const v = t.value.trim(); if (v) R.q[t.dataset.q] = v; else delete R.q[t.dataset.q]; save(); }
+    if (t.hasAttribute('data-bw')) { const R = rec(wk, sel); const v = t.value.replace(',', '.').trim(); if (v) R.bw = v; else delete R.bw; save(); render(); }
+    if (t.hasAttribute('data-goal')) { const v = t.value.replace(',', '.').trim(); if (v) mem.goal = v; else delete mem.goal; save(); render(); }
     if (t.dataset.p) { const R = rec(wk, sel); const v = t.value.replace(',', '.').trim(); if (v) R.p[t.dataset.p] = v; else delete R.p[t.dataset.p]; save(); }
     if (t.hasAttribute('data-ci-nota')) { const k = iso(wk); mem.ci[k] = mem.ci[k] || {}; mem.ci[k].nota = t.value.trim(); save(); render(); }
   });
