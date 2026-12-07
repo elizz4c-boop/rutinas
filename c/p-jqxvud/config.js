@@ -16,7 +16,7 @@ window.CLIENTE = {
   fuerzaTexto: 'Gánale al cuaderno: cuando llegues al <b>tope del rango</b> de repeticiones con técnica estricta, sube <b>2.5–5%</b> de peso la próxima vez. Si no llegas al mínimo del rango, baja un poco. Cada 6–8 semanas, una semana de descarga: mitad de peso y sin llegar al fallo.',
   motivos: [['trabajo', '💼 Trabajo'], ['cansancio', '😴 Mucho cansancio'], ['dolor', '🩹 Me duele algo'], ['otro', '🤷 Otro']],
 
-  comidas: ['🌅 Desayuno 4:15', '🥤 Merienda 9:30', '🍱 Comida 12:00', '🍌 Snack 2:30', '🍲 Comida fuerte 5:15', '🌙 Cena 9:40'],
+  comidas: ['🌅 Desayuno 4:15', '🥤 Merienda 9:30', '🍱 Comida 12:00', '🍌 Snack 2:30', '🍲 Comida fuerte 5:15', '🌙 Cena 9:00'],
   menu: {
     0: ['2 huevos + 1 taza de claras · 3 tortillas · 1 plátano · 1 vaso de leche',
         'Avena (¾ taza) con leche y plátano + 2 huevos + 1 taza de claras',
@@ -40,7 +40,7 @@ window.CLIENTE = {
 
   // Mi día: horario. Los bloques con id se marcan y cuentan en el círculo.
   agenda: [
-    { dias: [0, 1, 2, 3, 4], nombre: 'Día de trabajo', nota: 'Si sales a las 4 o 5, recorre todo lo de la tarde. Lo importante: comer, entrenar, bañarte y dormir 6 h o más.', bloques: [
+    { dias: [0, 1, 2, 3, 4], nombre: 'Día de trabajo', nota: 'Si sales a las 4 o 5, recorre todo lo de la tarde. Lo importante: comer, entrenar, bañarte y dormir. Si un día estás muy cansado, corta el estudio a 10:00.', bloques: [
       { h: '4:00', t: '⏰ Despertar · creatina, multi y omega', id: 'despertar' },
       { h: '4:15', t: '🌅 Desayuno' },
       { h: '4:30–6:00', t: '🇺🇸 Manejo: inglés en voz alta', s: 'Repite frases, no solo escuches', id: 'ingles' },
@@ -50,13 +50,13 @@ window.CLIENTE = {
       { h: '2:30', t: '🍌 Descanso: snack' },
       { h: '3:30–5:00', t: '🎧 Manejo de regreso: audio de negocios', id: 'audio_negocio' },
       { h: '5:00–5:30', t: '🍲 Comida fuerte (antes de entrenar)' },
-      { h: '5:30–6:45', t: '📚 Estudio de negocios', s: 'Mientras bajas la comida', id: 'estudio' },
+      { h: '5:30–6:45', t: '🎬 Edición o 📖 lectura', s: 'Mientras bajas la comida', id: 'edicion' },
       { h: '6:55', t: '🚗 Al gym (4 min)' },
       { h: '7:00–8:30', t: '🏋️ Gym · se marca en "Hoy"', s: 'Miércoles: descanso activo' },
-      { h: '8:45–9:30', t: '🚿 Baño (30–45 min)' },
-      { h: '9:40', t: '🌙 Cena' },
-      { h: '10:00', t: '📖 Lectura ligera 15 min', id: 'lectura' },
-      { h: '10:15', t: '😴 A dormir', id: 'dormir' }
+      { h: '8:30–9:00', t: '🚿 Baño' },
+      { h: '9:00', t: '🌙 Cena (puedes cenar mientras estudias)' },
+      { h: '9:00–11:00', t: '📚 Estudio de negocios', id: 'estudio' },
+      { h: '11:00', t: '😴 A dormir · celular lejos', id: 'dormir' }
     ]},
     { dias: [5], nombre: 'Sábado', nota: 'Unos sábados hay detailing; otros, gym en la mañana y luego pendientes.', bloques: [
       { h: 'Mañana', t: '🏋️ Gym o 🚗 detailing' },
