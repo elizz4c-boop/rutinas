@@ -2,12 +2,15 @@
 // Nada de apellido, edad, peso, estatura, teléfono ni diagnósticos.
 window.CLIENTE = {
   nombre: '',
-  subtitulo: 'Volumen limpio · Heavy Duty. Marca cada serie, comida y hábito: todo llena tu círculo.',
+  subtitulo: 'Volumen limpio · Heavy Duty X: entrena duro, descansa más, crece. Marca cada serie, comida y hábito.',
   marca: { nombre: 'Mi Plan', color: '#2f80ed' },
   diasMeta: 6,
   agua: { min: 10, max: 12 },
   modoCasa: true,             // botón "Sin máquinas" para entrenar en casa (campo casa en cada ejercicio)
   rotativa: true,             // si no entrenas un día, el entreno se recorre solo
+  ciclo: { descanso: 1 },     // Heavy Duty: Torso A → Pierna A → Torso B → Pierna B, con 1 día de descanso mínimo entre entrenos
+  heavyDuty: true,            // si te estancas, la app te pide más descanso (no más series)
+  tabComida: true,            // la comida y los hábitos en su propia pestaña
   series: true,               // peso × reps por serie, un lado a la vez, kg o lb por ejercicio
   autoDescanso: true,         // al anotar reps se abre el descanso
   descarga: 7,                // semana de descarga cada 7 semanas
@@ -58,7 +61,7 @@ window.CLIENTE = {
       { h: '5:00–5:30', t: '🍲 Comida fuerte (antes de entrenar)' },
       { h: '5:30–6:45', t: '🎬 Edición o 📖 lectura', s: 'Mientras bajas la comida', id: 'edicion' },
       { h: '6:55', t: '🚗 Al gym (4 min)' },
-      { h: '7:00–8:30', t: '🏋️ Gym · se marca en "Hoy"', s: 'Miércoles: descanso activo' },
+      { h: '7:00–8:30', t: '🏋️ Gym, si te toca (mira "Entreno")', s: 'Heavy Duty: un día entrenas y al siguiente descansas' },
       { h: '8:30–9:00', t: '🚿 Baño' },
       { h: '9:00', t: '🌙 Cena (puedes cenar mientras estudias)' },
       { h: '9:00–11:00', t: '📚 Estudio de negocios', id: 'estudio' },
@@ -88,9 +91,13 @@ window.CLIENTE = {
     '🐢 Sube en 2 s · baja en 3–4 s',
     '⏱️ Descansa 2–3 min entre series',
     '📈 Anota peso × reps y gánale al cuaderno',
-    '🔥 Termina con el finisher FST y luego estira'
+    '🔥 Termina con el finisher FST y luego estira',
+    '🛌 El descanso es parte del entreno: mínimo 1 día entre entrenos (la app lo acomoda sola)',
+    '📉 ¿No subiste 2 veces? Descansa 1 día más, no agregues series'
   ],
   glosario: [
+    ['🛌 Ciclo Heavy Duty', 'Tus 4 entrenos van en orden (Torso A → Pierna A → Torso B → Pierna B) con mínimo 1 día de descanso entre uno y otro. Cada músculo descansa unos 4 días: ahí es cuando creces. Si un día no puedes, el entreno se recorre solo.'],
+    ['⏱️ Botones de descanso', 'En cada ejercicio: tócalo al terminar tu serie y te avisa cuando sigas. 2–3 min en series fuertes, 40 seg en el finisher.'],
     ['Aprox. (aproximación)', 'Series de calentamiento antes de la serie fuerte. Ejemplo: si tu serie fuerte es con 100 lb, haz 50 lb × 8–10, luego 75 lb × 3–5, descansa 1 min y ve al fallo con 100. No cansan y no se anotan.'],
     ['Al fallo', 'Haces repeticiones con buena técnica hasta que ya no puedes completar otra. Esa es la serie que cuenta y la que anotas.'],
     ['⭐', 'Ese ejercicio lleva 2 series de trabajo en vez de 1.'],
@@ -98,7 +105,7 @@ window.CLIENTE = {
     ['6–10, 8–12…', 'Rango de repeticiones. Si llegas al número de arriba, sube un poco de peso la próxima vez. Si no llegas al de abajo, baja un poco.'],
     ['Ritmo', 'Sube en 2 seg y baja en 3–4 seg, sin rebotes.'],
     ['Parciales estiradas', 'Cuando llegas al fallo, haz 3–5 repeticiones a medias en la parte donde el músculo está más estirado (ej. abajo en el curl). Solo en la última serie y en máquinas.'],
-    ['🔥 Finisher FST', 'Del método del coach de CBum: al final, 5 series de 10–15 con solo 40 seg de descanso y el mismo peso. Suma volumen y bombeo al músculo que más te importa. Quédate a 1–2 reps del fallo.'],
+    ['🔥 Finisher FST', 'Del método del coach de CBum, ajustado a Heavy Duty: al final, 3 series de 10–15 con solo 40 seg de descanso y el mismo peso. Suma volumen y bombeo al músculo que más te importa. Quédate a 1–2 reps del fallo.'],
     ['Calentamiento articular', 'Liga para el hombro y movilidad de pierna antes de empezar. Preparan las articulaciones; no son series de trabajo.'],
     ['A 1 rep del fallo', 'Paras cuando sientes que solo te queda 1 repetición más. Se usa en ejercicios que cuidan la espalda o el hombro.'],
     ['↔️ Un lado a la vez', 'Para ejercicios con un brazo o una pierna: anotas izquierda y derecha por separado. Tiene su propio historial.'],
@@ -129,7 +136,7 @@ window.CLIENTE = {
       { id: 'laterales', d: '⭐ 2 al fallo · 10–15', casa: 'laterales_casa', dc: '⭐ 2 al fallo · 12–20' },
       { id: 'curl', d: '1 al fallo · 8–12', casa: 'curl_mochila', dc: '1 al fallo · 10–15' },
       { id: 'triceps', n: 'Tríceps en polea con cuerda', d: '1 al fallo · 8–12', casa: 'triceps_casa', dc: '1 al fallo · 10–15' },
-      { id: 'laterales', k: 'laterales_fst', n: '🔥 Finisher FST: laterales en polea', d: '5 series × 10–15 · 40 seg de descanso · a 1–2 reps del fallo', descanso: 40, casa: 'laterales_casa', dc: '5 series × 15–20 con botellas · 40 seg', tip: 'Mismo peso las 5 series. Toma agua y aprieta el músculo 5 seg en cada descanso.' },
+      { id: 'laterales', k: 'laterales_fst', n: '🔥 Finisher FST: laterales en polea', d: '3 series × 10–15 · 40 seg de descanso · a 1–2 reps del fallo', descanso: 40, casa: 'laterales_casa', dc: '3 series × 15–20 con botellas · 40 seg', tip: 'Mismo peso las 3 series. Toma agua y aprieta el músculo 5 seg en cada descanso.' },
       { id: 'estirar', d: '5–10 min: 2 × 30 seg por músculo trabajado' }
     ]},
     { titulo: 'MARTES · Pierna A: cuádriceps 🦵', color: '#e5f6ec', items: [
@@ -142,7 +149,6 @@ window.CLIENTE = {
       { id: 'rumano', d: '1 serie a 1 rep del fallo · 8–10', casa: 'rumano_una', dc: '1 serie a 1 rep del fallo · 8–12 por pierna' },
       { id: 'pantorrilla_sentado', d: '⭐ 2 al fallo · 10–15', casa: 'pantorrilla_escalon', dc: '⭐ 2 al fallo · 12–20' },
       { id: 'crunch_polea', d: '1–2 al fallo · 10–15', casa: 'crunch_lento', dc: '1–2 al fallo · 12–20' },
-      { id: 'ext_cuadriceps', k: 'ext_fst', n: '🔥 Finisher FST: extensión de cuádriceps', d: '5 series × 10–15 · 40 seg de descanso · a 1–2 reps del fallo', descanso: 40, casa: 'sentadilla_lenta', dc: '5 series × 15–20 sin peso · 40 seg', tip: 'Mismo peso las 5 series. Toma agua y aprieta el músculo 5 seg en cada descanso.' },
       { id: 'estirar', d: '5–10 min: 2 × 30 seg por músculo trabajado' }
     ]},
     { titulo: 'MIÉRCOLES · Descanso activo 🌿', color: '#fff6dc', nota: 'Hoy creces. Come todo tu menú.', items: [
@@ -163,19 +169,20 @@ window.CLIENTE = {
       { id: 'face_pull', d: '1–2 al fallo · 12–15', casa: 'ytw_piso', dc: '1–2 series · 8 de cada letra' },
       { id: 'curl_martillo', d: '1 al fallo · 8–12', casa: 'curl_mochila', dc: '1 al fallo · 10–15, agarre neutro' },
       { id: 'triceps', k: 'triceps_v', n: 'Tríceps en polea con barra en V', d: '1 al fallo · 8–12', casa: 'triceps_casa', dc: '1 al fallo · 10–15' },
-      { id: 'jalon', k: 'jalon_fst', n: '🔥 Finisher FST: jalón con brazos rectos en polea (dorsal ancho)', d: '5 series × 10–15 · 40 seg de descanso · a 1–2 reps del fallo', descanso: 40, casa: 'pullover_mochila', dc: '5 series × 12–15 con mochila · 40 seg', tip: 'Mismo peso las 5 series. Toma agua y aprieta el músculo 5 seg en cada descanso.' },
+      { id: 'jalon', k: 'jalon_fst', n: '🔥 Finisher FST: jalón con brazos rectos en polea (dorsal ancho)', d: '3 series × 10–15 · 40 seg de descanso · a 1–2 reps del fallo', descanso: 40, casa: 'pullover_mochila', dc: '3 series × 12–15 con mochila · 40 seg', tip: 'Mismo peso las 3 series. Toma agua y aprieta el músculo 5 seg en cada descanso.' },
       { id: 'estirar', d: '5–10 min: 2 × 30 seg por músculo trabajado' }
     ]},
     { titulo: 'VIERNES · Pierna B: femoral y glúteo 🍑', color: '#ffeedd', items: [
       { id: 'bici', n: 'Calentamiento en bici', d: '5 min suave', casa: 'marchar', dc: '5 min marchando en tu lugar' },
       { id: 'calentar_pierna', d: '3 min' },
       { id: 'curl_femoral', n: 'Curl femoral acostado', d: '⭐ 1 aprox. + 2 al fallo · 8–12', casa: 'femoral_toalla', dc: '⭐ 2 al fallo · 10–15' },
+      { id: 'femoral_sentado', k: 'femoral_sentado_b', d: '1 al fallo · 8–12 (femoral estirado)', casa: 'rumano_una', dc: '1 serie a 1 rep del fallo · 8–12 por pierna' },
       { id: 'hip_thrust', d: '⭐ 1 aprox. + 2 al fallo · 8–12', casa: 'hip_thrust_sofa', dc: '⭐ 2 al fallo · 10–20' },
       { id: 'prensa', k: 'prensa_alta', n: 'Prensa con pies altos', d: '1 al fallo · 10–12', casa: 'bulgara', dc: '1 al fallo · 10–15 por pierna' },
       { id: 'aductores', d: '1 al fallo · 12–15', casa: 'aductor_lado', dc: '1 al fallo · 15–20' },
       { id: 'pantorrillas', n: 'Pantorrilla de pie en máquina', d: '⭐ 2 al fallo · 10–15', casa: 'pantorrilla_escalon', dc: '⭐ 2 al fallo · 12–20' },
       { id: 'plancha', d: '2 × 30–45 seg' },
-      { id: 'pantorrillas', k: 'pantorrilla_fst', n: '🔥 Finisher FST: pantorrilla de pie, con pausa abajo', d: '5 series × 10–15 · 40 seg de descanso · a 1–2 reps del fallo', descanso: 40, casa: 'pantorrilla_escalon', dc: '5 series × 15–20 en escalón · 40 seg', tip: 'Mismo peso las 5 series. Toma agua y aprieta el músculo 5 seg en cada descanso.' },
+      { id: 'pantorrillas', k: 'pantorrilla_fst', n: '🔥 Finisher FST: pantorrilla de pie, con pausa abajo', d: '3 series × 10–15 · 40 seg de descanso · a 1–2 reps del fallo', descanso: 40, casa: 'pantorrilla_escalon', dc: '3 series × 15–20 en escalón · 40 seg', tip: 'Mismo peso las 3 series. Toma agua y aprieta el músculo 5 seg en cada descanso.' },
       { id: 'estirar', d: '5–10 min: 2 × 30 seg por músculo trabajado' }
     ]},
     { titulo: 'SÁBADO · Descanso activo 🌿', color: '#e5f6ec', nota: 'Hoy creces. Come todo tu menú.', items: [

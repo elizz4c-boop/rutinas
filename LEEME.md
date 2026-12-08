@@ -97,3 +97,7 @@ Lo que **no** copiamos a propósito: contar calorías, pesarse, rankings contra 
 - `series: true`: anotas peso × reps por serie (`r.ps`), un lado a la vez (clave `~u`, en `mem.uni`) y kg o lb por ejercicio (`mem.un`, `r.un`). El ejercicio puede llevar `series: n`.
 - `casa: 'id'` y `dc` en cada ejercicio: su alternativa en modo "Sin máquinas" (requiere que `modoCasa` no sea false).
 - `glosario: [[término, explicación]]`, `descarga: 7` (semanas) y `autoDescanso: true`.
+- `ciclo: { descanso: 1 }` (con `rotativa`): en vez de días fijos, los entrenos van en rotación. Toca el que lleva más tiempo sin hacerse, con N días de descanso mínimo entre entrenos (al estilo de la rutina ideal de Heavy Duty).
+- `heavyDuty: true`: si te estancas 2 veces, la app te pide descansar un día más en vez de bajar el peso.
+- `tabComida: true`: la comida, el agua, los hábitos y el peso se mueven a la pestaña "🍽️ Comida", y "Hoy" se llama "🏋️ Entreno".
+- `descanso: seg` en un ejercicio: su botón ⏱️ y el descanso automático usan ese tiempo (por ejemplo, 40 en el finisher).

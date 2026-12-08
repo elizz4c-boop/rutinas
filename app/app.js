@@ -76,7 +76,7 @@
       else if (base.sub) { e = EJ[base.sub]; d = it.ds || it.d; tag = '🏠 Sin máquina'; n = it.n || e.n; tip = it.tip || e.tip; sid = base.sub; }
       else if (base.img) tag = '✔️ Igual en casa';
     }
-    return { key, n, d, img: e.img, emo: it.emo || e.emo, tip, pesas: !!e.pesas, tag, como: C.explicar ? (window.COMO || {})[sid] : null, ns: nSeries(it, d), U: unitOf(key), ek: key + (mem.uni && mem.uni[key] ? '~u' : '') };
+    return { key, n, d, img: e.img, emo: it.emo || e.emo, tip, pesas: !!e.pesas, tag, rest: it.descanso, como: C.explicar ? (window.COMO || {})[sid] : null, ns: nSeries(it, d), U: unitOf(key), ek: key + (mem.uni && mem.uni[key] ? '~u' : '') };
   }
 
   // ---------- rutina que se acomoda sola (C.rotativa) ----------
@@ -111,9 +111,31 @@
     }
     return P;
   }
+  // Ciclo Heavy Duty (C.ciclo): los entrenos van en orden, con días de descanso obligatorios entre uno y otro.
+  // Si un entreno no se hace, se recorre al día siguiente; si eliges descanso, todo se recorre.
+  function buildCycle() {
+    const P = {}, seq = TRAIN, gap = (C.ciclo && C.ciclo.descanso) || 1, end = iso(addDays(today, 14)), td = iso(today);
+    // siguiente = el entreno que lleva más tiempo sin hacerse (si empatan, el orden de la rutina)
+    const last = {}; let n = 0, restLeft = 0, missed = false;
+    const pickNext = () => seq.slice().sort((a, b) => ((last[a] ?? -1) - (last[b] ?? -1)) || (seq.indexOf(a) - seq.indexOf(b)))[0];
+    for (let d = fromIso(mem.start); iso(d) <= end; d = addDays(d, 1)) {
+      const k = iso(d), i = (d.getDay() + 6) % 7, r = peek(monday(d), i), restCfg = TRAIN.includes(i) ? REST : i;
+      let di, how = '';
+      const nx = pickNext();
+      if (r && r.di != null && C.dias[r.di]) { di = r.di; how = r.dif ? (missed && di === nx ? 'recorrido' : '') : 'mano'; }
+      else if (restLeft > 0) di = restCfg;
+      else { di = nx; if (missed) how = 'recorrido'; }
+      if (TRAIN.includes(di)) {
+        const done = k >= td || didPesas(r, di) || (how === 'mano' && !r.skip);
+        if (done) { last[di] = n++; restLeft = gap; missed = false; } else missed = true;
+      } else restLeft = Math.max(0, restLeft - 1);
+      P[k] = { di: TRAIN.includes(di) ? di : (C.dias[di] ? di : restCfg), how };
+    }
+    return P;
+  }
   function planOf(w, i) {
     if (!ROT) return { di: i, how: '' };
-    if (!PLAN) PLAN = buildPlan();
+    if (!PLAN) PLAN = C.ciclo ? buildCycle() : buildPlan();
     return PLAN[iso(addDays(w, i))] || { di: i, how: '' };
   }
   const DI = (w, i) => planOf(w, i).di;
@@ -179,6 +201,7 @@
       return `<span class="sug up">🔼 ¡Sube! Hoy <b>${fmt(nv)} ${U}</b> (o el siguiente de la máquina) · meta <b>${lo}+</b> reps</span>`; }
     if (rr >= lo) return `<span class="sug">➡️ Hoy: <b>${v} ${U}</b> · meta <b>${rr + 1}</b> reps o más</span>`;
     const prev = a[a.length - 2];
+    if (prev && parseInt(prev.r) < lo && prev.v <= v && C.heavyDuty) return `<span class="sug down">🛌 Te estancaste 2 veces: antes de este entreno <b>descansa 1 día más</b> (toca "🔄 Cambiar entreno" → 😴 Descanso) y repite <b>${v} ${U}</b>. En Heavy Duty, si no subes, te falta recuperación, no más series.</span>`;
     if (prev && parseInt(prev.r) < lo && prev.v <= v) return `<span class="sug down">🔽 Baja a <b>${fmt(Math.round(v * 0.9 / STEP) * STEP)} ${U}</b> · meta <b>${lo}</b> reps con buena técnica</span>`;
     return `<span class="sug">➡️ Repite <b>${v} ${U}</b> · meta llegar a <b>${lo}</b> reps</span>`;
   }
@@ -289,7 +312,7 @@
       const ok = b.id && r.ag && r.ag[b.id];
       h += `<div class="ag ${b.id ? 'meta' : ''} ${ok ? 'on' : ''}"><span class="hr">${b.h || ''}</span><span class="tx">${b.t}${b.s ? `<small>${b.s}</small>` : ''}</span>${b.id ? `<button class="agc" data-ag="${b.id}" aria-label="Marcar">${ok ? '✓' : ''}</button>` : ''}</div>`;
     });
-    return h + `</div><p class="hint" style="margin:0 4px 10px">Las comidas y los ejercicios se marcan en "Hoy". Aquí marcas lo demás de tu horario.</p>`;
+    return h + `</div><p class="hint" style="margin:0 4px 10px">${C.tabComida ? 'Los ejercicios se marcan en "Entreno" y las comidas en "Comida"' : 'Las comidas y los ejercicios se marcan en "Hoy"'}. Aquí marcas lo demás de tu horario.</p>`;
   }
 
   function viewHoy() {
@@ -338,7 +361,20 @@
     });
     if (C.glosario && isT) h += `<details class="panel glos"><summary>📖 ¿Qué significa aprox., al fallo, ⭐ y →?</summary>${C.glosario.map(([t, x]) => `<p><b>${t}</b>: ${x}</p>`).join('')}</details>`;
     if (ROT) h += weekPlan();
-    h += `<div class="panel"><h3>💧 Agua de este día (meta: ${AGUA.min} a ${AGUA.max} vasos)</h3><div class="water">`;
+    if (!C.tabComida) h += nutricion(r);
+    h += `<div class="panel"><h3>🩹 ¿Te dolió algo este día?</h3><div class="pick bad">
+        ${[['no', '😊 No'], ['poco', '😐 Poquito'], ['si', '😣 Sí']].map(([v, t]) => `<button data-pain="${v}" data-v="${v}" class="${r.k === v ? 'on' : ''}">${t}</button>`).join('')}
+      </div></div>`;
+    if (C.precauciones && C.precauciones.length) h += `<div class="warn">⚠️ <b>Cuídate:</b><ul>${C.precauciones.map(p => `<li>${p}</li>`).join('')}</ul></div>`;
+    if (C.reglas && C.reglas.length) h += `<div class="panel"><h3>📏 Reglas</h3><div class="rules">${C.reglas.map(x => `<div>${x}</div>`).join('')}</div></div>`;
+    return h;
+  }
+  function viewComida() {
+    const r = peek(wk, sel) || { c: {}, w: 0, k: '', p: {} }, P = dayParts(wk, sel).filter(p => !p.k.includes('Entreno') && !p.k.includes('Mi día'));
+    return calRow() + `<div class="dayhead hasring" style="background:#fff1e3"><div class="mini">${ring([{ c: '#f2994a', d: P.reduce((a, p) => a + ratio(p), 0), t: P.length }], 66, 7, pct(P) + '%')}</div><h2>🍽️ Comida y hábitos</h2><p>${DNL[sel]} ${fecha(addDays(wk, sel))}</p></div>` + nutricion(r);
+  }
+  function nutricion(r) {
+    let h = `<div class="panel"><h3>💧 Agua de este día (meta: ${AGUA.min} a ${AGUA.max} vasos)</h3><div class="water">`;
     for (let i = 1; i <= AGUA.max; i++) h += `<button data-water="${i}" class="${i <= r.w ? 'on' : ''}">🥛</button>`;
     const f = r.f || {}, nm = mealsCount(r);
     h += `</div></div>
@@ -350,12 +386,7 @@
         }).join('')}</div>
       </div>
       ${HAB.length ? `<div class="panel"><h3>✅ Mis hábitos de hoy (${HAB.filter(x => r.h && r.h[x[0]]).length} de ${HAB.length})</h3><div class="habs">${HAB.map(([id, t]) => `<button data-hab="${id}" class="${r.h && r.h[id] ? 'on' : ''}"><span class="mc">${r.h && r.h[id] ? '✓' : ''}</span>${t}</button>`).join('')}</div></div>` : ''}
-      ${C.pesoCorporal ? `<div class="panel"><h3>⚖️ Mi peso de hoy</h3><p class="hint">En la mañana, en ayunas, después del baño. Lo que cuenta es el promedio de la semana, no un día.</p><div class="peso" style="padding:0">Peso <input inputmode="decimal" data-bw value="${r.bw || ''}" placeholder="${UNIC}"> ${UNIC}</div></div>` : ''}
-      <div class="panel"><h3>🩹 ¿Te dolió algo este día?</h3><div class="pick bad">
-        ${[['no', '😊 No'], ['poco', '😐 Poquito'], ['si', '😣 Sí']].map(([v, t]) => `<button data-pain="${v}" data-v="${v}" class="${r.k === v ? 'on' : ''}">${t}</button>`).join('')}
-      </div></div>`;
-    if (C.precauciones && C.precauciones.length) h += `<div class="warn">⚠️ <b>Cuídate:</b><ul>${C.precauciones.map(p => `<li>${p}</li>`).join('')}</ul></div>`;
-    if (C.reglas && C.reglas.length) h += `<div class="panel"><h3>📏 Reglas</h3><div class="rules">${C.reglas.map(x => `<div>${x}</div>`).join('')}</div></div>`;
+      ${C.pesoCorporal ? `<div class="panel"><h3>⚖️ Mi peso de hoy</h3><p class="hint">En la mañana, en ayunas, después del baño. Lo que cuenta es el promedio de la semana, no un día.</p><div class="peso" style="padding:0">Peso <input inputmode="decimal" data-bw value="${r.bw || ''}" placeholder="${UNIC}"> ${UNIC}</div></div>` : ''}`;
     return h;
   }
 
@@ -427,7 +458,8 @@
       h += uni ? `<div class="srow uni"><b>S${s + 1}</b><span>Izq</span>${inp(0, 'w')}×${inp(1, 'reps')}<span>Der</span>${inp(2, 'w')}×${inp(3, 'reps')}</div>`
         : `<div class="srow"><b>Serie ${s + 1}</b>${inp(0, 'w')}<span>${U} ×</span>${inp(1, 'reps')}<span>reps</span></div>`;
     }
-    h += `<div class="stools"><button data-addset="${K}|${n}">➕ Serie</button><button data-uni="${e.key}" class="${uni ? 'on' : ''}">↔️ Un lado a la vez</button><button data-unit="${e.key}">⚖️ ${U === 'kg' ? '<b>kg</b> · lb' : 'kg · <b>lb</b>'}</button></div>`;
+    const rests = e.rest ? [e.rest] : (C.descansos || [60, 90]);
+    h += `<div class="stools">${rests.map(t => `<button class="tbtn" data-t="${t}">⏱️ ${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}</button>`).join('')}<button data-addset="${K}|${n}">➕ Serie</button><button data-uni="${e.key}" class="${uni ? 'on' : ''}">↔️ Un lado a la vez</button><button data-unit="${e.key}">⚖️ ${U === 'kg' ? '<b>kg</b> · lb' : 'kg · <b>lb</b>'}</button></div>`;
     if (last) h += `<div class="lastt">La vez pasada: <b>${setsTxt(last)}</b></div>`;
     h += '</div>';
     if (C.progresion) h += `<div class="prog" data-sug="${e.key}">${sugerencia(e, dayIso, r)}</div>`;
@@ -477,13 +509,13 @@
   }
 
   function render() {
-    const views = { hoy: viewHoy, dia: viewDia, semana: viewSemana, fuerza: viewFuerza };
+    const views = { hoy: viewHoy, comida: viewComida, dia: viewDia, semana: viewSemana, fuerza: viewFuerza };
     app.innerHTML = `<div class="wrap">
       <header>${C.marca && C.marca.nombre ? `<div class="brand">${C.marca.nombre}</div>` : ''}<h1>💪 Mi rutina${C.nombre ? ', ' + C.nombre : ''}</h1><p>${C.subtitulo || 'Marca cada ejercicio cuando lo termines.'}</p></header>
       ${views[tab]()}
       <footer>Tus datos se guardan solo en este teléfono.<br>Material educativo; no sustituye la consulta médica.</footer></div>
       <nav class="tabs"><div>
-        ${[['hoy', '📅', 'Hoy']].concat(AG.length ? [['dia', '📋', 'Mi día']] : [], [['semana', '🏅', 'Mi semana'], ['fuerza', '📈', 'Mi fuerza']]).map(([t, e, l]) => `<button data-tab="${t}" class="${tab === t ? 'on' : ''}"><span>${e}</span>${l}</button>`).join('')}
+        ${(C.tabComida ? [['hoy', '🏋️', 'Entreno'], ['comida', '🍽️', 'Comida']] : [['hoy', '📅', 'Hoy']]).concat(AG.length ? [['dia', '📋', 'Mi día']] : [], [['semana', '🏅', 'Mi semana'], ['fuerza', '📈', 'Mi fuerza']]).map(([t, e, l]) => `<button data-tab="${t}" class="${tab === t ? 'on' : ''}"><span>${e}</span>${l}</button>`).join('')}
         <button data-a="timer"><span>⏱️</span>Descanso</button>
       </div></nav>
       <div class="timer" id="timer"><div class="sheet"><h3 style="margin:0">⏱️ Descanso</h3><div class="big" id="tt">0:00</div>
@@ -542,7 +574,7 @@
       return;
     }
     else if (d.a === 'timer') { $('#timer').classList.add('open'); $('#tt').textContent = 'Elige'; return; }
-    else if (d.t) { startTimer(+d.t); return; }
+    else if (d.t) { $('#timer').classList.add('open'); startTimer(+d.t); return; }
     else if (d.a === 'tclose') { clearInterval(tInt); $('#timer').classList.remove('open'); return; }
     else return;
     render();
