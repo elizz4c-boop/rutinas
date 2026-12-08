@@ -162,7 +162,8 @@
   const setsTxt = x => x.sets.map(s => s.length > 2 ? `Izq ${s[0] || '–'}×${s[1] || '–'} / Der ${s[2] || '–'}×${s[3] || '–'}` : `${s[0] || '–'}×${s[1] || '–'}`).join(' · ') + ' ' + x.u;
 
   // ---------- carga progresiva: qué levantar hoy ----------
-  function repRange(d) { const m = [...(d || '').matchAll(/(\d+)\s*[–-]\s*(\d+)/g)].pop(); return m ? [+m[1], +m[2]] : null; }
+  // rango de reps: el último "10–15" que no sea de series, aproximaciones ni "reps del fallo"
+  function repRange(d) { const m = [...(d || '').matchAll(/(\d+)\s*[–-]\s*(\d+)(?!\s*(?:reps? del fallo|al fallo|aprox|series?|seg|min))/g)].pop(); return m ? [+m[1], +m[2]] : null; }
   function sugerencia(e, dayIso, r) {
     const K = e.ek || e.key, U = e.U || UNI, STEP = U === 'lb' ? 2.5 : 1, UNI_ = U;
     const rg = repRange(e.d), a = (weights()[K] || []).filter(x => x.f < dayIso).map(x => ({ ...x, v: fmt(conv(x.v, x.u, U)) })), last = a[a.length - 1];
@@ -557,7 +558,10 @@
       if (b) { R.p[K] = String(b[0]); if (b[1]) R.q[K] = String(b[1]); else delete R.q[K]; R.un[K] = unitOf(base); }
       else { delete R.p[K]; delete R.q[K]; delete R.un[K]; if (!arr.some(x => x.some(v => v !== ''))) delete R.ps[K]; }
       save();
-      if (C.autoDescanso && +o % 2 === 1 && t.value.trim()) { $('#timer').classList.add('open'); startTimer((C.descansos || [60, 90])[0]); }
+      if (C.autoDescanso && +o % 2 === 1 && t.value.trim()) {
+        const it = C.dias[DI(wk, sel)].items.find((x, n) => keyOf(x, n) === base);
+        $('#timer').classList.add('open'); startTimer((it && it.descanso) || (C.descansos || [60, 90])[0]);
+      }
     }
     if (t.dataset.q) { const R = rec(wk, sel); freeze(R); R.q = R.q || {}; const v = t.value.trim(); if (v) R.q[t.dataset.q] = v; else delete R.q[t.dataset.q]; save(); }
     if (t.hasAttribute('data-bw')) { const R = rec(wk, sel); const v = t.value.replace(',', '.').trim(); if (v) R.bw = v; else delete R.bw; save(); render(); }

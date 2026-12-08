@@ -61,6 +61,11 @@ window.EJERCICIOS = {
   aductores:       { n:'Aductores en máquina', img:'thigh_adductor', pesas:true },
   pasos:           { n:'Caminar: 8,000+ pasos en el día', emo:'🚶' },
 
+  // Calentamiento articular (estilo CBum)
+  rotacion_liga:    { n:'Rotación externa del hombro con liga', emo:'🎗️', tip:'Codo pegado a la costilla; gira el antebrazo hacia afuera, lento. Prepara el hombro.' },
+  laterales_cal:    { n:'Laterales ligeras en polea (para calentar)', img:'cable_lateral_raise', tip:'Muy ligero, solo para que entre sangre al hombro.' },
+  calentar_pierna:  { n:'Movilidad: balanceos de pierna, 10 sentadillas y 10 puentes sin peso', emo:'🦵', tip:'Suave, sin rebotes ni saltos.' },
+
   // En casa sin máquinas (campo casa:'id' en el config). Sin saltos ni fondos en silla.
   flexiones:        { n:'Flexiones (lagartijas)', img:'incline_push-up', tip:'Cuerpo recto. Si cuesta, manos en una mesa. Exhala al subir.' },
   flexiones_pausa:  { n:'Flexiones con pausa abajo', img:'incline_push-up', tip:'Baja en 3 seg, pausa 1 seg abajo y sube.' },
