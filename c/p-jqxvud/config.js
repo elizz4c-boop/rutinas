@@ -20,11 +20,11 @@ window.CLIENTE = {
   comidas: ['🌅 Desayuno 4:15', '🥤 Merienda 9:30', '🍱 Comida 12:00', '🍌 Snack 2:30', '🍲 Comida fuerte 5:15', '🌙 Cena 9:00'],
   menu: {
     0: ['2 huevos + 1 taza de claras · 3 tortillas · 1 plátano · 1 vaso de leche',
-        'Avena (¾ taza) con leche y plátano + 2 huevos + 1 taza de claras',
+        'Avena: ¾ de taza medidora (cruda) con 1 vaso de leche y plátano + 2 huevos + 1 taza de claras',
         'Omelette de 2 huevos y claras con queso · 2 tortillas · fruta · 1 vaso de leche'],
     1: ['Batido: 1 scoop de proteína con leche + 1 plátano',
         'Yogur griego alto en proteína + manzana o 2 mandarinas',
-        '1 lata de atún con 3 tortillas + fruta'],
+        'Ensalada de atún (1 lata, con lechuga, pepino y 1 cda de mayonesa) + 3 tortillas o 10 galletas saladas'],
     2: ['150 g de pollo · 1 taza de arroz · ½ taza de frijoles · verduras (para llevar)',
         '4 tacos de carne de res (150 g) · ½ taza de frijoles',
         '150 g de tilapia · 1 taza de arroz · verduras'],
@@ -33,7 +33,7 @@ window.CLIENTE = {
         '2 tortillas o pan con crema de cacahuate + 1 plátano'],
     4: ['200 g de pollo · 1 taza de arroz · 1 taza de frijoles · brócoli y zanahoria',
         '170 g de carne de res · 300 g de papa · ½ taza de frijoles · verduras',
-        '1½ tazas de espagueti con 170 g de carne molida 90/10 · verduras'],
+        'Pasta con carne molida, papa y zanahoria (de la semana): 1 contenedor de unas 3 tazas · si sale con poca carne, agrega 1 huevo o 1 vaso de leche'],
     5: ['170 g de salmón o tilapia · 150–200 g de papa · verduras',
         'Omelette de 2 huevos + claras · 2 tortillas · verduras',
         'Si es muy tarde: batido de proteína con leche']
