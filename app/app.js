@@ -70,13 +70,13 @@
 
   function item(i, j) {
     const it = C.dias[i].items[j], base = EJ[it.id] || {}, key = keyOf(it, j);
-    let e = base, d = it.d, tag = '', n = it.n || base.n, tip = it.tip || base.tip;
+    let e = base, d = it.d, tag = '', n = it.n || base.n, tip = it.tip || base.tip, sid = it.id;
     if (mode === 'casa') {
-      if (it.casa && EJ[it.casa]) { e = EJ[it.casa]; d = it.dc || e.dc || it.d; tag = '🏠 Sin máquina'; n = e.n; tip = e.tip; }
-      else if (base.sub) { e = EJ[base.sub]; d = it.ds || it.d; tag = '🏠 Sin máquina'; n = it.n || e.n; tip = it.tip || e.tip; }
+      if (it.casa && EJ[it.casa]) { e = EJ[it.casa]; d = it.dc || e.dc || it.d; tag = '🏠 Sin máquina'; n = e.n; tip = e.tip; sid = it.casa; }
+      else if (base.sub) { e = EJ[base.sub]; d = it.ds || it.d; tag = '🏠 Sin máquina'; n = it.n || e.n; tip = it.tip || e.tip; sid = base.sub; }
       else if (base.img) tag = '✔️ Igual en casa';
     }
-    return { key, n, d, img: e.img, emo: it.emo || e.emo, tip, pesas: !!e.pesas, tag, ns: nSeries(it, d), U: unitOf(key), ek: key + (mem.uni && mem.uni[key] ? '~u' : '') };
+    return { key, n, d, img: e.img, emo: it.emo || e.emo, tip, pesas: !!e.pesas, tag, como: C.explicar ? (window.COMO || {})[sid] : null, ns: nSeries(it, d), U: unitOf(key), ek: key + (mem.uni && mem.uni[key] ? '~u' : '') };
   }
 
   // ---------- rutina que se acomoda sola (C.rotativa) ----------
@@ -321,10 +321,12 @@
     } else if (done < total) {
       h += `<button class="skipbtn" data-a="skipopen">⏸️ Hoy no puedo entrenar</button>`;
     }
+    const GUIA = C.guia || window.GUIA_CALENTAR;
+    if (C.explicar && GUIA && isT) h += `<details class="panel glos"><summary>🔥 Guía: cómo calentar y hacer aproximaciones</summary>${GUIA.map(([t, x]) => `<p><b>${t}</b><br>${x}</p>`).join('')}</details>`;
     D.items.forEach((_, j) => {
       const e = item(di, j), ok = !!r.c[e.key];
       h += `<div class="ex ${ok ? 'done' : ''}">${pic(e)}
-        <div class="body"><div class="txt"><div class="name">${e.n}</div><div class="dose">${e.d || ''}</div>${e.tip ? `<div class="tip">💡 ${e.tip}</div>` : ''}</div>
+        <div class="body"><div class="txt"><div class="name">${e.n}</div><div class="dose">${e.d || ''}</div>${e.tip ? `<div class="tip">💡 ${e.tip}</div>` : ''}${e.como ? `<details class="como"><summary>📖 Cómo se hace</summary><ol>${e.como.p.map(x => `<li>${x}</li>`).join('')}</ol>${e.como.r ? `<p>⏱️ ${e.como.r}</p>` : ''}${e.como.e ? `<p>⚠️ <b>Error común:</b> ${e.como.e}</p>` : ''}</details>` : ''}</div>
         <button class="check" data-k="${e.key}" aria-label="Marcar hecho">${ok ? '✓' : ''}</button></div>`;
       if (e.pesas && mode === 'gym' && SER) h += setRows(e, r, dayIso);
       else if (e.pesas && mode === 'gym') {

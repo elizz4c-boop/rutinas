@@ -11,6 +11,14 @@ window.CLIENTE = {
   unidadCuerpo: 'kg',         // báscula
   reps: true,
   progresion: true,
+  explicar: true,             // "📖 Cómo se hace" en cada ejercicio
+  guia: [
+    ['1. Calentamiento (5 min)', 'Bici o elíptica suave, hasta sentirte caliente pero no cansada.'],
+    ['2. Aproximación (solo el primer ejercicio de pierna y el primero de torso)', 'Una serie con la mitad del peso × 10, descansa 1 min y empieza tus series. No se anota.'],
+    ['3. Tus series', 'Ritmo: 2 seg subiendo y 3 seg bajando. Termina cuando te queden 1–2 repeticiones con buena técnica. Anota peso × reps de la última serie.'],
+    ['4. Descansos', '60–90 seg entre series. Toca ⏱️ Descanso abajo.'],
+    ['5. Al final', 'Estira 5 min: 30 seg por músculo, sin rebotes.']
+  ],
   pesoCorporal: true,
   ritmoPeso: 'Bajar grasa: de 0.4 a 0.8 kg por semana (mira el promedio, no un solo día). Si bajas menos de 0.2 dos semanas seguidas, quita la mayonesa o media tortilla al día, o suma 2,000 pasos. Si bajas más de 1 kg por semana, agrega 1 fruta.',
   descansos: [60, 90],

@@ -183,3 +183,10 @@ nav.tabs button { font-size:11px; }
 .glos p { font-size:13px; margin:8px 0 0; }
 .deload { background:#fff6dc; }
 .spark { flex-shrink:0; margin:0 8px; align-self:center; }
+
+/* cómo se hace */
+.como { margin-top:6px; font-size:12.5px; }
+.como summary { color:var(--brand); font-weight:700; cursor:pointer; padding:4px 0; }
+.como ol { margin:4px 0 4px 18px; padding:0; }
+.como li { margin-bottom:3px; }
+.como p { margin:4px 0 0; }

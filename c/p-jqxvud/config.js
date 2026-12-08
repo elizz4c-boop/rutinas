@@ -11,6 +11,7 @@ window.CLIENTE = {
   series: true,               // peso × reps por serie, un lado a la vez, kg o lb por ejercicio
   autoDescanso: true,         // al anotar reps se abre el descanso
   descarga: 7,                // semana de descarga cada 7 semanas
+  explicar: true,             // "📖 Cómo se hace" en cada ejercicio y guía de calentamiento
   unidad: 'lb',               // peso de los ejercicios
   unidadCuerpo: 'kg',         // peso corporal (báscula)
   reps: true,                 // anotar repeticiones junto al peso
