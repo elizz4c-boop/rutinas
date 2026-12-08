@@ -59,5 +59,25 @@ window.EJERCICIOS = {
   face_pull:       { n:'Face pull en polea', img:'face_pull', pesas:true, tip:'Jala la cuerda a la cara con los codos altos. Protege el hombro.' },
   hip_thrust:      { n:'Hip thrust en máquina o Smith', img:'butt_lift_bridge', pesas:true, tip:'Aprieta glúteos 1 segundo arriba.' },
   aductores:       { n:'Aductores en máquina', img:'thigh_adductor', pesas:true },
-  pasos:           { n:'Caminar: 8,000+ pasos en el día', emo:'🚶' }
+  pasos:           { n:'Caminar: 8,000+ pasos en el día', emo:'🚶' },
+
+  // En casa sin máquinas (campo casa:'id' en el config). Sin saltos ni fondos en silla.
+  flexiones:        { n:'Flexiones (lagartijas)', img:'incline_push-up', tip:'Cuerpo recto. Si cuesta, manos en una mesa. Exhala al subir.' },
+  flexiones_pausa:  { n:'Flexiones con pausa abajo', img:'incline_push-up', tip:'Baja en 3 seg, pausa 1 seg abajo y sube.' },
+  remo_mesa:        { n:'Remo invertido bajo una mesa firme', img:'seated_cable_rows', tip:'Acostado bajo una mesa muy resistente, jala el pecho al borde. Revisa antes que no se mueva.' },
+  remo_mochila:     { n:'Remo con mochila a una mano', img:'one-arm_dumbbell_row', tip:'Mochila con libros o un garrafón; apoya la otra mano en una silla.' },
+  pullover_mochila: { n:'Pullover con mochila en el piso', img:'pullover', tip:'Acostado, brazos casi rectos; baja la mochila atrás de la cabeza solo hasta donde el hombro esté cómodo.' },
+  laterales_casa:   { n:'Elevaciones laterales con garrafones o botellas', img:'cable_lateral_raise', tip:'Lento, hasta la altura del hombro, sin balanceo.' },
+  press_casa:       { n:'Press de hombro con garrafones, agarre neutro', img:'standing_dumbbell_press', tip:'Palmas viéndose. Si molesta el hombro, quédate a 2 reps del fallo.' },
+  ytw_piso:         { n:'Y-T-W boca abajo', img:'superman', tip:'Boca abajo, haz una Y, una T y una W con los brazos apretando la espalda. Cuida el hombro.' },
+  curl_mochila:     { n:'Curl con mochila o garrafón', img:'standing_curl', tip:'Codos quietos; baja en 3 seg.' },
+  triceps_casa:     { n:'Extensión de tríceps acostado con garrafón', img:'triceps_pushdown', tip:'Codos apuntando al techo; baja el garrafón a la frente lento. Nada de fondos en silla.' },
+  sentadilla_lenta: { n:'Sentadilla lenta (3 seg abajo)', img:'hack_squat', tip:'Sin saltos. Si ya es fácil, con la mochila al frente.' },
+  bulgara:          { n:'Sentadilla búlgara (pie de atrás en una silla)', img:'hack_squat', tip:'Baja controlado, sin brincar; detente de la pared.' },
+  rumano_una:       { n:'Peso muerto rumano a una pierna con garrafón', img:'romanian_deadlift', tip:'Detente de la pared; espalda recta, cadera atrás.' },
+  pantorrilla_escalon: { n:'Pantorrilla en un escalón', img:'standing_dumbbell_calf_raise', tip:'Baja el talón lento, sin rebotes. Cuida la espinilla.' },
+  crunch_lento:     { n:'Crunch lento en el piso', emo:'🧘', tip:'Enrolla el tronco despacio, 2 seg arriba; no jales el cuello.' },
+  hip_thrust_sofa:  { n:'Hip thrust con la espalda en el sofá', img:'butt_lift_bridge', tip:'Mochila sobre la cadera; aprieta glúteos 1 seg arriba.' },
+  aductor_lado:     { n:'Aductor acostado de lado', img:'side_leg_raises', tip:'Sube la pierna de abajo, lento.' },
+  femoral_toalla:   { n:'Curl femoral con toalla en el piso', img:'platform_hamstring_slides', tip:'Cadera arriba; jala los talones hacia ti sobre la toalla.' }
 };

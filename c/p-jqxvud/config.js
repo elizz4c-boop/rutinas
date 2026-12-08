@@ -6,7 +6,11 @@ window.CLIENTE = {
   marca: { nombre: 'Mi Plan', color: '#2f80ed' },
   diasMeta: 6,
   agua: { min: 10, max: 12 },
-  modoCasa: false,            // entrena en gym: sin el botón "Sin máquinas"
+  modoCasa: true,             // botón "Sin máquinas" para entrenar en casa (campo casa en cada ejercicio)
+  rotativa: true,             // si no entrenas un día, el entreno se recorre solo
+  series: true,               // peso × reps por serie, un lado a la vez, kg o lb por ejercicio
+  autoDescanso: true,         // al anotar reps se abre el descanso
+  descarga: 7,                // semana de descarga cada 7 semanas
   unidad: 'lb',               // peso de los ejercicios
   unidadCuerpo: 'kg',         // peso corporal (báscula)
   reps: true,                 // anotar repeticiones junto al peso
@@ -84,65 +88,79 @@ window.CLIENTE = {
     '⏱️ Descansa 2–3 min entre series',
     '📈 Anota peso × reps y gánale al cuaderno'
   ],
+  glosario: [
+    ['Aprox. (aproximación)', 'Series de calentamiento antes de la serie fuerte. Ejemplo: si tu serie fuerte es con 100 lb, haz 50 lb × 8–10, luego 75 lb × 3–5, descansa 1 min y ve al fallo con 100. No cansan y no se anotan.'],
+    ['Al fallo', 'Haces repeticiones con buena técnica hasta que ya no puedes completar otra. Esa es la serie que cuenta y la que anotas.'],
+    ['⭐', 'Ese ejercicio lleva 2 series de trabajo en vez de 1.'],
+    ['→ (sin descanso)', 'Preagotamiento: terminas un ejercicio y pasas al siguiente sin descansar. El primero cansa el músculo y el segundo lo termina.'],
+    ['6–10, 8–12…', 'Rango de repeticiones. Si llegas al número de arriba, sube un poco de peso la próxima vez. Si no llegas al de abajo, baja un poco.'],
+    ['Ritmo', 'Sube en 2 seg y baja en 3–4 seg, sin rebotes.'],
+    ['A 1 rep del fallo', 'Paras cuando sientes que solo te queda 1 repetición más. Se usa en ejercicios que cuidan la espalda o el hombro.'],
+    ['↔️ Un lado a la vez', 'Para ejercicios con un brazo o una pierna: anotas izquierda y derecha por separado. Tiene su propio historial.'],
+    ['⚖️ kg · lb', 'Cambia la unidad de ese ejercicio. Las comparaciones se convierten solas.'],
+    ['🏠 Sin máquinas', 'Arriba de la página: cambia la rutina a ejercicios para casa con tu peso, una mochila con libros o garrafones.'],
+    ['⏱️ Descanso automático', 'Al anotar las reps de una serie se abre el cronómetro de descanso.'],
+    ['🪫 Semana de descarga', 'Cada 7 semanas, una semana con la mitad del peso y sin fallo para recuperarte. La app te avisa.']
+  ],
   precauciones: [
     'Exhala al empujar; nunca aguantes la respiración en la serie al fallo.',
     'Al fallo, solo en máquinas o con alguien que te asista.',
     'Hombro: agarre neutro, sin press tras nuca ni fondos; en presses quédate a 1 repetición del fallo mientras haya molestia.',
-    'Espinilla: sin saltos ni carrera; el cardio va en bici o elíptica.',
+    'Espinilla: sin saltos ni carrera; el cardio va en bici o elíptica (en casa, caminando).',
     'Si algo duele (dolor punzante, no ardor), cambia ese ejercicio ese día.'
   ],
 
   // Cuerpo en "X": hombros (laterales) y dorsales los dos días de torso, pierna completa y pantorrilla 2 veces, cintura sin oblicuos pesados.
   dias: [
     { titulo: 'LUNES · Torso A: pecho, dorsales y hombro 💪', color: '#e4f0fb', nota: '⭐ = 2 series de trabajo. → = sin descanso con el siguiente (preagotamiento).', items: [
-      { id: 'bici', n: 'Calentamiento en bici', d: '5 min suave' },
-      { id: 'pec_deck', d: '1 aprox. + 1 al fallo · 8–12 →' },
-      { id: 'press_pecho', n: 'Sin descanso: press de pecho en máquina', d: '1 al fallo · 6–10' },
-      { id: 'press_inclinado', d: '⭐ 1–2 aprox. + 2 al fallo · 6–10' },
-      { id: 'jalon', n: 'Jalón al pecho, agarre abierto o neutro', d: '⭐ 1 aprox. + 2 al fallo · 6–10', tip: 'Lleva los codos hacia las costillas: ensancha la espalda.' },
-      { id: 'remo', n: 'Remo en máquina con apoyo en el pecho', d: '1 al fallo · 6–10' },
-      { id: 'laterales', d: '⭐ 2 al fallo · 10–15' },
-      { id: 'curl', d: '1 al fallo · 8–12' },
-      { id: 'triceps', n: 'Tríceps en polea con cuerda', d: '1 al fallo · 8–12' }
+      { id: 'bici', n: 'Calentamiento en bici', d: '5 min suave', casa: 'marchar', dc: '5 min marchando en tu lugar' },
+      { id: 'pec_deck', d: '1 aprox. + 1 al fallo · 8–12 →', casa: 'flexiones_pausa', dc: '1 al fallo · 8–15 →' },
+      { id: 'press_pecho', n: 'Sin descanso: press de pecho en máquina', d: '1 al fallo · 6–10', casa: 'flexiones', dc: 'Sin descanso: 1 al fallo' },
+      { id: 'press_inclinado', d: '⭐ 1–2 aprox. + 2 al fallo · 6–10', casa: 'flexiones', dc: '⭐ 2 al fallo · 8–20' },
+      { id: 'jalon', n: 'Jalón al pecho, agarre abierto o neutro', d: '⭐ 1 aprox. + 2 al fallo · 6–10', tip: 'Lleva los codos hacia las costillas: ensancha la espalda.', casa: 'remo_mesa', dc: '⭐ 2 al fallo · 8–15' },
+      { id: 'remo', n: 'Remo en máquina con apoyo en el pecho', d: '1 al fallo · 6–10', casa: 'remo_mochila', dc: '1 al fallo · 10–15 por lado' },
+      { id: 'laterales', d: '⭐ 2 al fallo · 10–15', casa: 'laterales_casa', dc: '⭐ 2 al fallo · 12–20' },
+      { id: 'curl', d: '1 al fallo · 8–12', casa: 'curl_mochila', dc: '1 al fallo · 10–15' },
+      { id: 'triceps', n: 'Tríceps en polea con cuerda', d: '1 al fallo · 8–12', casa: 'triceps_casa', dc: '1 al fallo · 10–15' }
     ]},
     { titulo: 'MARTES · Pierna A: cuádriceps 🦵', color: '#e5f6ec', items: [
-      { id: 'bici', n: 'Calentamiento en bici', d: '5 min suave' },
-      { id: 'ext_cuadriceps', d: '1 aprox. + 1 al fallo · 10–15 →' },
-      { id: 'prensa', n: 'Sin descanso: prensa de piernas', d: '1 al fallo · 8–12', tip: 'Rango completo y cómodo; no despegues la cadera.' },
-      { id: 'hack', d: '⭐ 1–2 aprox. + 2 al fallo · 8–12' },
-      { id: 'femoral_sentado', d: '1 al fallo · 8–12' },
-      { id: 'rumano', d: '1 serie a 1 rep del fallo · 8–10' },
-      { id: 'pantorrilla_sentado', d: '⭐ 2 al fallo · 10–15' },
-      { id: 'crunch_polea', d: '1–2 al fallo · 10–15' }
+      { id: 'bici', n: 'Calentamiento en bici', d: '5 min suave', casa: 'marchar', dc: '5 min marchando en tu lugar' },
+      { id: 'ext_cuadriceps', d: '1 aprox. + 1 al fallo · 10–15 →', casa: 'sentadilla_lenta', dc: '1 al fallo · 12–20 →' },
+      { id: 'prensa', n: 'Sin descanso: prensa de piernas', d: '1 al fallo · 8–12', tip: 'Rango completo y cómodo; no despegues la cadera.', casa: 'bulgara', dc: 'Sin descanso: 1 al fallo por pierna' },
+      { id: 'hack', d: '⭐ 1–2 aprox. + 2 al fallo · 8–12', casa: 'sentadilla_lenta', dc: '⭐ 2 al fallo con mochila · 10–20' },
+      { id: 'femoral_sentado', d: '1 al fallo · 8–12', casa: 'femoral_toalla', dc: '1 al fallo · 10–15' },
+      { id: 'rumano', d: '1 serie a 1 rep del fallo · 8–10', casa: 'rumano_una', dc: '1 serie a 1 rep del fallo · 8–12 por pierna' },
+      { id: 'pantorrilla_sentado', d: '⭐ 2 al fallo · 10–15', casa: 'pantorrilla_escalon', dc: '⭐ 2 al fallo · 12–20' },
+      { id: 'crunch_polea', d: '1–2 al fallo · 10–15', casa: 'crunch_lento', dc: '1–2 al fallo · 12–20' }
     ]},
     { titulo: 'MIÉRCOLES · Descanso activo 🌿', color: '#fff6dc', nota: 'Hoy creces. Come todo tu menú.', items: [
-      { id: 'bici', n: 'Bici suave (corazón)', d: '20 min, puedes platicar' },
+      { id: 'bici', n: 'Bici suave (corazón)', d: '20 min, puedes platicar', casa: 'caminar_rapido', dc: '20 min caminando a paso cómodo' },
       { id: 'pasos', d: 'meta del día' },
       { id: 'estirar', d: '5–10 min' }
     ]},
     { titulo: 'JUEVES · Torso B: espalda ancha y hombros 🦅', color: '#efe9fb', nota: '⭐ = 2 series de trabajo. → = sin descanso con el siguiente.', items: [
-      { id: 'bici', n: 'Calentamiento en bici', d: '5 min suave' },
-      { id: 'pullover', d: '1 aprox. + 1 al fallo · 8–12 →' },
-      { id: 'jalon', k: 'jalon_cerrado', n: 'Sin descanso: jalón con agarre cerrado', d: '1 al fallo · 6–10' },
-      { id: 'remo_mancuerna', d: '⭐ 1 aprox. + 2 al fallo · 6–10 por lado' },
-      { id: 'press_pecho', k: 'press_pecho_b', n: 'Press de pecho en máquina (plano o declinado)', d: '⭐ 1 aprox. + 2 al fallo · 6–10' },
-      { id: 'press_hombro', n: 'Press de hombro en máquina, agarre neutro', d: '1 serie a 1 rep del fallo · 8–10' },
-      { id: 'laterales', d: '⭐ 2 al fallo · 10–15' },
-      { id: 'face_pull', d: '1–2 al fallo · 12–15' },
-      { id: 'curl_martillo', d: '1 al fallo · 8–12' },
-      { id: 'triceps', k: 'triceps_v', n: 'Tríceps en polea con barra en V', d: '1 al fallo · 8–12' }
+      { id: 'bici', n: 'Calentamiento en bici', d: '5 min suave', casa: 'marchar', dc: '5 min marchando en tu lugar' },
+      { id: 'pullover', d: '1 aprox. + 1 al fallo · 8–12 →', casa: 'pullover_mochila', dc: '1 al fallo · 10–15 →' },
+      { id: 'jalon', k: 'jalon_cerrado', n: 'Sin descanso: jalón con agarre cerrado', d: '1 al fallo · 6–10', casa: 'remo_mesa', dc: 'Sin descanso: 1 al fallo, agarre cerrado' },
+      { id: 'remo_mancuerna', d: '⭐ 1 aprox. + 2 al fallo · 6–10 por lado', casa: 'remo_mochila', dc: '⭐ 2 al fallo · 10–15 por lado' },
+      { id: 'press_pecho', k: 'press_pecho_b', n: 'Press de pecho en máquina (plano o declinado)', d: '⭐ 1 aprox. + 2 al fallo · 6–10', casa: 'flexiones', dc: '⭐ 2 al fallo · 8–20' },
+      { id: 'press_hombro', n: 'Press de hombro en máquina, agarre neutro', d: '1 serie a 1 rep del fallo · 8–10', casa: 'press_casa', dc: '1 serie a 1 rep del fallo · 10–15' },
+      { id: 'laterales', d: '⭐ 2 al fallo · 10–15', casa: 'laterales_casa', dc: '⭐ 2 al fallo · 12–20' },
+      { id: 'face_pull', d: '1–2 al fallo · 12–15', casa: 'ytw_piso', dc: '1–2 series · 8 de cada letra' },
+      { id: 'curl_martillo', d: '1 al fallo · 8–12', casa: 'curl_mochila', dc: '1 al fallo · 10–15, agarre neutro' },
+      { id: 'triceps', k: 'triceps_v', n: 'Tríceps en polea con barra en V', d: '1 al fallo · 8–12', casa: 'triceps_casa', dc: '1 al fallo · 10–15' }
     ]},
     { titulo: 'VIERNES · Pierna B: femoral y glúteo 🍑', color: '#ffeedd', items: [
-      { id: 'bici', n: 'Calentamiento en bici', d: '5 min suave' },
-      { id: 'curl_femoral', n: 'Curl femoral acostado', d: '⭐ 1 aprox. + 2 al fallo · 8–12' },
-      { id: 'hip_thrust', d: '⭐ 1 aprox. + 2 al fallo · 8–12' },
-      { id: 'prensa', k: 'prensa_alta', n: 'Prensa con pies altos', d: '1 al fallo · 10–12' },
-      { id: 'aductores', d: '1 al fallo · 12–15' },
-      { id: 'pantorrillas', n: 'Pantorrilla de pie en máquina', d: '⭐ 2 al fallo · 10–15' },
+      { id: 'bici', n: 'Calentamiento en bici', d: '5 min suave', casa: 'marchar', dc: '5 min marchando en tu lugar' },
+      { id: 'curl_femoral', n: 'Curl femoral acostado', d: '⭐ 1 aprox. + 2 al fallo · 8–12', casa: 'femoral_toalla', dc: '⭐ 2 al fallo · 10–15' },
+      { id: 'hip_thrust', d: '⭐ 1 aprox. + 2 al fallo · 8–12', casa: 'hip_thrust_sofa', dc: '⭐ 2 al fallo · 10–20' },
+      { id: 'prensa', k: 'prensa_alta', n: 'Prensa con pies altos', d: '1 al fallo · 10–12', casa: 'bulgara', dc: '1 al fallo · 10–15 por pierna' },
+      { id: 'aductores', d: '1 al fallo · 12–15', casa: 'aductor_lado', dc: '1 al fallo · 15–20' },
+      { id: 'pantorrillas', n: 'Pantorrilla de pie en máquina', d: '⭐ 2 al fallo · 10–15', casa: 'pantorrilla_escalon', dc: '⭐ 2 al fallo · 12–20' },
       { id: 'plancha', d: '2 × 30–45 seg' }
     ]},
     { titulo: 'SÁBADO · Descanso activo 🌿', color: '#e5f6ec', nota: 'Hoy creces. Come todo tu menú.', items: [
-      { id: 'bici', n: 'Bici suave (corazón)', d: '20 min, puedes platicar' },
+      { id: 'bici', n: 'Bici suave (corazón)', d: '20 min, puedes platicar', casa: 'caminar_rapido', dc: '20 min caminando a paso cómodo' },
       { id: 'pasos', d: 'meta del día' },
       { id: 'estirar', d: '5–10 min' }
     ]},

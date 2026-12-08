@@ -20,7 +20,7 @@
 
   // ---------- almacenamiento ----------
   const KEY = 'rutina:' + location.pathname;
-  let mem = {};
+  let mem = {}, PLAN = null;
   try { mem = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { mem = {}; }
   // Si la carpeta cambió de nombre, copia una vez las marcas de la dirección anterior.
   if (!mem.start && C.migrarDe) {
@@ -30,7 +30,7 @@
     } catch (e) {}
   }
   mem.w = mem.w || {}; mem.ci = mem.ci || {};
-  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(mem)); } catch (e) {} };
+  const save = () => { PLAN = null; try { localStorage.setItem(KEY, JSON.stringify(mem)); } catch (e) {} };
 
   // ---------- fechas ----------
   const iso = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
@@ -40,7 +40,7 @@
   const today = new Date(), todayMon = monday(today), todayIdx = (today.getDay() + 6) % 7;
   if (!mem.start) { mem.start = iso(today); save(); }
 
-  let wk = todayMon, sel = todayIdx, tab = 'hoy', mode = C.modoCasa === false ? 'gym' : (mem.mode || 'gym'), skipOpen = false, menuOpen = -1;
+  let wk = todayMon, sel = todayIdx, tab = 'hoy', mode = C.modoCasa === false ? 'gym' : (mem.mode || 'gym'), skipOpen = false, menuOpen = -1, pickOpen = false;
   const MENU = C.menu || {};
   const COMIDAS = C.comidas || ['🌅 Desayuno', '🍎 Colación', '🍲 Comida', '🥪 Snack antes del gym', '🌙 Cena'];
   const MOTIVOS = C.motivos || [['trabajo', '💼 Trabajo'], ['escuela', '📚 Escuela'], ['cansancio', '😴 Mucho cansancio'], ['dolor', '🩹 Me duele algo'], ['otro', '🤷 Otro']];
@@ -53,18 +53,75 @@
   function keyOf(it, j) { return it.k || it.id || ('x' + j); }   // k: separa el historial de una variante (ej. jalón cerrado)
   const NAME = {}; (C.dias || []).forEach(D => D.items.forEach((it, j) => { const k = keyOf(it, j); if (!NAME[k]) NAME[k] = it.n || (EJ[it.id] || {}).n; }));
 
+  // ---------- series, un lado, kg/lb ----------
+  const SER = !!C.series, LB = 2.20462;
+  const conv = (v, from, to) => from === to ? v : (from === 'kg' ? v * LB : v / LB);
+  const unitOf = key => (mem.un && mem.un[key]) || UNI;
+  function nSeries(it, d) {
+    if (it.series) return it.series;
+    const m = (d || '').match(/(\d+)(?:\s*[–-]\s*(\d+))?\s+al fallo/) || (d || '').match(/(\d+)(?:\s*[–-]\s*(\d+))?\s+series?\b/);
+    return m ? +(m[2] || m[1]) : 1;
+  }
+  function bestOf(sets) {
+    let b = null;
+    sets.forEach(s => { for (let o = 0; o < s.length; o += 2) { const v = parseFloat(String(s[o] || '').replace(',', '.')), rr = parseInt(s[o + 1]) || 0; if (isNaN(v)) continue; if (!b || v > b[0] || (v === b[0] && rr > b[1])) b = [v, rr]; } });
+    return b;
+  }
+
   function item(i, j) {
-    const it = C.dias[i].items[j], base = EJ[it.id] || {};
-    let e = base, d = it.d, tag = '';
+    const it = C.dias[i].items[j], base = EJ[it.id] || {}, key = keyOf(it, j);
+    let e = base, d = it.d, tag = '', n = it.n || base.n, tip = it.tip || base.tip;
     if (mode === 'casa') {
-      if (base.sub) { e = EJ[base.sub]; d = it.ds || it.d; tag = '🏠 Sin máquina'; }
+      if (it.casa && EJ[it.casa]) { e = EJ[it.casa]; d = it.dc || e.dc || it.d; tag = '🏠 Sin máquina'; n = e.n; tip = e.tip; }
+      else if (base.sub) { e = EJ[base.sub]; d = it.ds || it.d; tag = '🏠 Sin máquina'; n = it.n || e.n; tip = it.tip || e.tip; }
       else if (base.img) tag = '✔️ Igual en casa';
     }
-    return { key: keyOf(it, j), n: it.n || e.n, d, img: e.img, emo: it.emo || e.emo, tip: it.tip || e.tip, pesas: !!e.pesas, tag };
+    return { key, n, d, img: e.img, emo: it.emo || e.emo, tip, pesas: !!e.pesas, tag, ns: nSeries(it, d), U: unitOf(key), ek: key + (mem.uni && mem.uni[key] ? '~u' : '') };
   }
+
+  // ---------- rutina que se acomoda sola (C.rotativa) ----------
+  const ROT = !!C.rotativa;
+  const isTrain = i => C.dias[i].items.some(it => (EJ[it.id] || {}).pesas);
+  const TRAIN = C.dias.map((_, i) => i).filter(isTrain);
+  const REST = Math.max(0, C.dias.findIndex((_, i) => !isTrain(i)));
+  const cleanT = t => String(t || '').replace(/^[^·]*·\s*/, '');
+  const hasVal = (r, k) => (r.p && r.p[k] !== undefined && r.p[k] !== '') || (r.ps && r.ps[k] && r.ps[k].some(s => s.some(x => x !== '' && x != null)));
+  function didPesas(r, di) {
+    if (!r) return false;
+    return C.dias[di].items.some((it, j) => { if (!(EJ[it.id] || {}).pesas) return false; const k = keyOf(it, j); return r.c[k] || hasVal(r, k) || hasVal(r, k + '~u'); });
+  }
+  // Día por día desde el inicio: cada entreno entra a una cola; el día muestra el primer pendiente.
+  function buildPlan() {
+    const P = {}, q = [], adv = {}, end = iso(addDays(today, 14)), td = iso(today);
+    for (let d = fromIso(mem.start); iso(d) <= end; d = addDays(d, 1)) {
+      const k = iso(d), i = (d.getDay() + 6) % 7, r = peek(monday(d), i), own = TRAIN.includes(i) ? i : null;
+      let ownAdv = false;
+      if (own !== null) { if (adv[own]) { delete adv[own]; ownAdv = true; } else if (!q.some(x => x.di === own)) q.push({ di: own, f: k }); }
+      for (let n = q.length - 1; n >= 0; n--) if (Math.round((d - fromIso(q[n].f)) / 864e5) > 2) q.splice(n, 1);
+      let di = i, how = '';
+      if (r && r.di != null && C.dias[r.di]) { di = r.di; how = r.dif ? (di !== i && TRAIN.includes(di) ? 'recorrido' : '') : 'mano'; }
+      else if (q.length) { di = q[0].di; if (q[0].f !== k) how = 'recorrido'; }
+      else if (ownAdv) { di = REST; how = 'adelantado'; }
+      if (TRAIN.includes(di)) {
+        const done = k >= td || didPesas(r, di) || (how === 'mano' && !r.skip);
+        const pos = q.findIndex(x => x.di === di);
+        if (done) { if (pos >= 0) q.splice(pos, 1); else adv[di] = true; }
+      }
+      P[k] = { di, how };
+    }
+    return P;
+  }
+  function planOf(w, i) {
+    if (!ROT) return { di: i, how: '' };
+    if (!PLAN) PLAN = buildPlan();
+    return PLAN[iso(addDays(w, i))] || { di: i, how: '' };
+  }
+  const DI = (w, i) => planOf(w, i).di;
+  const titleOf = di => ROT ? cleanT(C.dias[di].titulo) : C.dias[di].titulo;
+  function freeze(R) { if (ROT && R.di == null) { R.di = DI(wk, sel); R.dif = true; } }
   function doneCount(r, i) { if (!r) return 0; return C.dias[i].items.filter((it, j) => r.c[keyOf(it, j)]).length; }
   function status(w, i) {
-    const r = peek(w, i), n = doneCount(r, i), total = C.dias[i].items.length, d = iso(addDays(w, i));
+    const di = DI(w, i), r = peek(w, i), n = doneCount(r, di), total = C.dias[di].items.length, d = iso(addDays(w, i));
     if (n >= total) return '✅';
     if (r && r.skip) return '⏸️';
     if (n > 0) return '🟡';
@@ -86,8 +143,12 @@
     Object.keys(mem.w).sort().forEach(k => {
       const wkD = fromIso(k);
       Object.keys(mem.w[k]).forEach(i => {
-        const p = mem.w[k][i].p || {}, q = mem.w[k][i].q || {};
-        Object.keys(p).forEach(id => { const v = parseFloat(p[id]); if (!isNaN(v)) (h[id] = h[id] || []).push({ f: iso(addDays(wkD, +i)), v, r: q[id] || '' }); });
+        const R = mem.w[k][i], p = R.p || {}, q = R.q || {}, ps = R.ps || {}, un = R.un || {};
+        Object.keys(p).forEach(id => {
+          const v = parseFloat(String(p[id]).replace(',', '.')); if (isNaN(v)) return;
+          const sets = (ps[id] || []).filter(s => s.some(x => x !== '' && x != null));
+          (h[id] = h[id] || []).push({ f: iso(addDays(wkD, +i)), v, r: q[id] || '', sets: sets.length ? sets : [[p[id], q[id] || '']], u: un[id] || UNI });
+        });
       });
     });
     Object.values(h).forEach(a => a.sort((x, y) => x.f < y.f ? -1 : 1));
@@ -96,27 +157,29 @@
   function lastSet(id, beforeIso) {
     const a = (weights()[id] || []).filter(x => x.f < beforeIso); return a.length ? a[a.length - 1] : null;
   }
-  const setTxt = x => x.v + ' ' + UNI + (x.r ? ' × ' + x.r : '');
+  const fmt = n => +(+n).toFixed(1);
+  const setTxt = x => fmt(x.v) + ' ' + (x.u || UNI) + (x.r ? ' × ' + x.r : '');
+  const setsTxt = x => x.sets.map(s => s.length > 2 ? `Izq ${s[0] || '–'}×${s[1] || '–'} / Der ${s[2] || '–'}×${s[3] || '–'}` : `${s[0] || '–'}×${s[1] || '–'}`).join(' · ') + ' ' + x.u;
 
   // ---------- carga progresiva: qué levantar hoy ----------
-  const STEP = UNI === 'lb' ? 2.5 : 1;
-  const fmt = n => +n.toFixed(1);
   function repRange(d) { const m = [...(d || '').matchAll(/(\d+)\s*[–-]\s*(\d+)/g)].pop(); return m ? [+m[1], +m[2]] : null; }
   function sugerencia(e, dayIso, r) {
-    const rg = repRange(e.d), a = (weights()[e.key] || []).filter(x => x.f < dayIso), last = a[a.length - 1];
-    const today = parseFloat(String((r.p || {})[e.key] || '').replace(',', '.')), todayR = parseInt((r.q || {})[e.key]);
+    const K = e.ek || e.key, U = e.U || UNI, STEP = U === 'lb' ? 2.5 : 1, UNI_ = U;
+    const rg = repRange(e.d), a = (weights()[K] || []).filter(x => x.f < dayIso).map(x => ({ ...x, v: fmt(conv(x.v, x.u, U)) })), last = a[a.length - 1];
+    let today = parseFloat(String((r.p || {})[K] || '').replace(',', '.')); const todayR = parseInt((r.q || {})[K]);
+    if (!isNaN(today)) today = fmt(conv(today, (r.un || {})[K] || U, U));
     if (last && !isNaN(today) && (today > last.v || (today === last.v && todayR > parseInt(last.r)))) return `<span class="sug pr">🏆 ¡Le ganaste a la vez pasada!</span>`;
     if (!rg) return '';
     const [lo, hi] = rg;
     if (!last) return `<span class="sug">🆕 Busca un peso con el que llegues a <b>${lo}–${hi}</b> reps al fallo y anótalo.</span>`;
     const v = last.v, rr = parseInt(last.r);
-    if (isNaN(rr)) return `<span class="sug">🎯 Hoy: <b>${v} ${UNI}</b> · anota tus reps para que te diga cuándo subir.</span>`;
+    if (isNaN(rr)) return `<span class="sug">🎯 Hoy: <b>${v} ${U}</b> · anota tus reps para que te diga cuándo subir.</span>`;
     if (rr >= hi) { let nv = Math.ceil(v * 1.025 / STEP) * STEP; if (nv <= v) nv = v + STEP;
-      return `<span class="sug up">🔼 ¡Sube! Hoy <b>${fmt(nv)} ${UNI}</b> (o el siguiente de la máquina) · meta <b>${lo}+</b> reps</span>`; }
-    if (rr >= lo) return `<span class="sug">➡️ Hoy: <b>${v} ${UNI}</b> · meta <b>${rr + 1}</b> reps o más</span>`;
+      return `<span class="sug up">🔼 ¡Sube! Hoy <b>${fmt(nv)} ${U}</b> (o el siguiente de la máquina) · meta <b>${lo}+</b> reps</span>`; }
+    if (rr >= lo) return `<span class="sug">➡️ Hoy: <b>${v} ${U}</b> · meta <b>${rr + 1}</b> reps o más</span>`;
     const prev = a[a.length - 2];
-    if (prev && parseInt(prev.r) < lo && prev.v <= v) return `<span class="sug down">🔽 Baja a <b>${fmt(Math.round(v * 0.9 / STEP) * STEP)} ${UNI}</b> · meta <b>${lo}</b> reps con buena técnica</span>`;
-    return `<span class="sug">➡️ Repite <b>${v} ${UNI}</b> · meta llegar a <b>${lo}</b> reps</span>`;
+    if (prev && parseInt(prev.r) < lo && prev.v <= v) return `<span class="sug down">🔽 Baja a <b>${fmt(Math.round(v * 0.9 / STEP) * STEP)} ${U}</b> · meta <b>${lo}</b> reps con buena técnica</span>`;
+    return `<span class="sug">➡️ Repite <b>${v} ${U}</b> · meta llegar a <b>${lo}</b> reps</span>`;
   }
 
   // ---------- círculo de metas ----------
@@ -124,7 +187,7 @@
   function dayParts(w, i) {
     const r = peek(w, i) || { c: {}, w: 0 };
     const P = [
-      { k: '💪 Entreno', c: BRAND, d: doneCount(r, i), t: C.dias[i].items.length },
+      { k: '💪 Entreno', c: BRAND, d: doneCount(r, DI(w, i)), t: C.dias[DI(w, i)].items.length },
       { k: '🍽️ Comidas', c: '#f2994a', d: mealsCount(r), t: COMIDAS.length },
       { k: '💧 Agua', c: '#4a90e2', d: Math.min(r.w || 0, AGUA.min), t: AGUA.min }
     ];
@@ -172,7 +235,7 @@
       const w = fromIso(k), s = weekStats(w);
       fullDays += s.full; hydDays += s.hyd; if (s.full >= META) weekOk = true; if (s.hyd >= 7) hydOk = true;
       if (s.meals >= 7) mealOk = true; if (s.skips > 0) warned = true;
-      for (let i = 0; i < 7; i++) if (doneCount(peek(w, i), i) > 0) anyDay = true;
+      for (let i = 0; i < 7; i++) if (doneCount(peek(w, i), DI(w, i)) > 0) anyDay = true;
     });
     const up = Object.values(weights()).some(a => a.length > 1 && a[a.length - 1].v > a[0].v);
     const st = streak();
@@ -229,15 +292,23 @@
   }
 
   function viewHoy() {
-    const D = C.dias[sel], r = peek(wk, sel) || { c: {}, w: 0, k: '', p: {} }, dayIso = iso(addDays(wk, sel));
-    const done = doneCount(r, sel), total = D.items.length;
+    const PL = planOf(wk, sel), di = PL.di, D = C.dias[di], r = peek(wk, sel) || { c: {}, w: 0, k: '', p: {} }, dayIso = iso(addDays(wk, sel));
+    const done = doneCount(r, di), total = D.items.length, isT = TRAIN.includes(di);
     let h = weekNav() + '<div class="cal">';
     for (let i = 0; i < 7; i++) h += `<button data-day="${i}" class="${i === sel ? 'sel' : ''}"><span class="d">${DN[i]}</span><span class="n">${addDays(wk, i).getDate()}</span><span class="s">${status(wk, i)}</span></button>`;
     h += `</div><div class="legend"><span>✅ completo</span><span>🟡 a medias</span><span>⏸️ avisé que no pude</span><span>❌ no lo hice</span><span>⬜ pendiente</span></div>
       ${C.modoCasa === false ? '' : `<div class="seg"><button data-mode="gym" class="${mode === 'gym' ? 'on' : ''}">🏋️ En el gym</button><button data-mode="casa" class="${mode === 'casa' ? 'on' : ''}">🏠 Sin máquinas</button></div>`}
-      <div class="dayhead hasring" style="background:${D.color}"><div class="mini" title="Metas del día">${(() => { const P = dayParts(wk, sel); return ring([{ c: BRAND, d: P.reduce((a, p) => a + ratio(p), 0), t: P.length }], 66, 7, pct(P) + '%'); })()}</div><h2>${D.titulo}</h2>
+      <div class="dayhead hasring" style="background:${D.color}"><div class="mini" title="Metas del día">${(() => { const P = dayParts(wk, sel); return ring([{ c: BRAND, d: P.reduce((a, p) => a + ratio(p), 0), t: P.length }], 66, 7, pct(P) + '%'); })()}</div><h2>${titleOf(di)}</h2>
       <p>${DNL[sel]} ${fecha(addDays(wk, sel))} · ${done} de ${total} hechos ${done === total ? '🎉' : ''}</p>
+      ${PL.how === 'recorrido' ? '<p>🔄 Este entreno se recorrió porque no se hizo en su día.</p>' : PL.how === 'adelantado' ? '<p>✅ El entreno de este día ya lo adelantaste. Hoy descansas.</p>' : PL.how === 'mano' ? '<p>✋ Este entreno lo elegiste tú.</p>' : ''}
       ${D.nota ? `<p>${D.nota}</p>` : ''}<div class="bar"><i style="width:${Math.round(done / total * 100)}%"></i></div></div>`;
+    if (ROT) {
+      h += `<button class="skipbtn" data-a="pick">🔄 Cambiar entreno de este día</button>`;
+      if (pickOpen) h += `<div class="panel"><h3>🔄 ¿Qué entreno hiciste o harás este día?</h3><div class="reasons">
+        ${TRAIN.map(x => `<button data-pick="${x}" class="${r.di === x && !r.dif ? 'on' : ''}">${cleanT(C.dias[x].titulo)}</button>`).join('')}
+        <button data-pick="${REST}" class="${r.di === REST && !r.dif ? 'on' : ''}">😴 Descanso</button><button data-pick="auto">🔄 Que se acomode solo</button></div></div>`;
+    }
+    if (C.descarga && isT && weeksSince() >= C.descarga) h += `<div class="panel deload"><h3>🪫 Te toca semana de descarga</h3><p class="hint">Llevas ${weeksSince()} semanas entrenando fuerte. Esta semana usa la <b>mitad del peso</b> y <b>no llegues al fallo</b>. Tu cuerpo se recupera y después rindes más.</p><div class="btns"><button data-a="deload">✅ Ya hice mi descarga</button></div></div>`;
     if (r.skip) {
       h += `<div class="panel skip"><h3>⏸️ Hoy no pude entrenar</h3>
         <p class="hint">Motivo: <b>${motivo(r.skip)}</b>. Está bien descansar cuando lo necesitas, y avisar es de personas responsables. 💚 Si puedes, haz 5 minutos de estiramiento.</p>
@@ -250,17 +321,20 @@
       h += `<button class="skipbtn" data-a="skipopen">⏸️ Hoy no puedo entrenar</button>`;
     }
     D.items.forEach((_, j) => {
-      const e = item(sel, j), ok = !!r.c[e.key];
+      const e = item(di, j), ok = !!r.c[e.key];
       h += `<div class="ex ${ok ? 'done' : ''}">${pic(e)}
         <div class="body"><div class="txt"><div class="name">${e.n}</div><div class="dose">${e.d || ''}</div>${e.tip ? `<div class="tip">💡 ${e.tip}</div>` : ''}</div>
         <button class="check" data-k="${e.key}" aria-label="Marcar hecho">${ok ? '✓' : ''}</button></div>`;
-      if (e.pesas && mode === 'gym') {
+      if (e.pesas && mode === 'gym' && SER) h += setRows(e, r, dayIso);
+      else if (e.pesas && mode === 'gym') {
         const last = lastSet(e.key, dayIso), q = r.q || {};
         h += `<div class="peso">🏋️ Peso <input inputmode="decimal" data-p="${e.key}" value="${r.p[e.key] || ''}" placeholder="${UNI}">${C.reps ? ` × <input class="reps" inputmode="numeric" data-q="${e.key}" value="${q[e.key] || ''}" placeholder="reps">` : ''} ${last ? `<span>La vez pasada: <b>${setTxt(last)}</b></span>` : ''}</div>`;
         if (C.progresion) h += `<div class="prog" data-sug="${e.key}">${sugerencia(e, dayIso, r)}</div>`;
       }
       h += `</div>`;
     });
+    if (C.glosario && isT) h += `<details class="panel glos"><summary>📖 ¿Qué significa aprox., al fallo, ⭐ y →?</summary>${C.glosario.map(([t, x]) => `<p><b>${t}</b>: ${x}</p>`).join('')}</details>`;
+    if (ROT) h += weekPlan();
     h += `<div class="panel"><h3>💧 Agua de este día (meta: ${AGUA.min} a ${AGUA.max} vasos)</h3><div class="water">`;
     for (let i = 1; i <= AGUA.max; i++) h += `<button data-water="${i}" class="${i <= r.w ? 'on' : ''}">🥛</button>`;
     const f = r.f || {}, nm = mealsCount(r);
@@ -287,8 +361,8 @@
     let t = `💪 ${C.nombre ? 'Semana de ' + C.nombre : 'Mi semana'} (${fecha(wk)} – ${fecha(end)})\n`;
     for (let i = 0; i < 7; i++) {
       const r = peek(wk, i), pain = r && r.k ? (r.k === 'no' ? '' : r.k === 'poco' ? ' · dolor: poquito' : ' · dolor: sí') : '';
-      const ent = r && r.skip && doneCount(r, i) < C.dias[i].items.length ? `no pudo (${motivo(r.skip).replace(/^\S+\s/, '').toLowerCase()})` : `${doneCount(r, i)}/${C.dias[i].items.length}`;
-      t += `${status(wk, i)} ${DNL[i]}: ${ent} · 🍽️${mealsCount(r)}/${COMIDAS.length} · 💧${r ? r.w : 0} vasos${pain}\n`;
+      const di = DI(wk, i), ent = r && r.skip && doneCount(r, di) < C.dias[di].items.length ? `no pudo (${motivo(r.skip).replace(/^\S+\s/, '').toLowerCase()})` : `${doneCount(r, di)}/${C.dias[di].items.length}`;
+      t += `${status(wk, i)} ${DNL[i]}${ROT ? ' (' + cleanT(C.dias[di].titulo) + ')' : ''}: ${ent} · 🍽️${mealsCount(r)}/${COMIDAS.length} · 💧${r ? r.w : 0} vasos${pain}\n`;
     }
     t += `\nDías completos: ${s.full} (meta ${META}) · Comidas completas: ${s.meals}/7 días · Racha: ${streak()} semanas`;
     t += `\n🎯 Metas de la semana: ${pct(sumParts(weekDays(wk)))}%`;
@@ -330,14 +404,52 @@
     return h;
   }
 
+  const weeksSince = () => Math.floor((today - fromIso(mem.deload || mem.start)) / (7 * 864e5));
+  function spark(v) {
+    if (v.length < 2) return '';
+    const mn = Math.min(...v), mx = Math.max(...v), W = 80, H = 26;
+    const pts = v.map((x, i) => `${(i / (v.length - 1) * W).toFixed(1)},${(H - 3 - (mx === mn ? 0.5 : (x - mn) / (mx - mn)) * (H - 6)).toFixed(1)}`).join(' ');
+    return `<svg class="spark" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" aria-hidden="true"><polyline points="${pts}" fill="none" stroke="${BRAND}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg>`;
+  }
+  // filas de peso × reps por serie
+  function setRows(e, r, dayIso) {
+    const K = e.ek, U = e.U, uni = K.endsWith('~u'), last = lastSet(K, dayIso);
+    const saved = (r.ps && r.ps[K]) || (r.p && r.p[K] !== undefined ? [[r.p[K], (r.q || {})[K] || '']] : []);
+    const n = Math.max(e.ns || 1, saved.length);
+    let h = '<div class="sets">';
+    for (let s = 0; s < n; s++) {
+      const sv = saved[s] || [], lv = last ? (last.sets[s] || last.sets[last.sets.length - 1] || []) : [];
+      const ph = o => { const x = lv[o]; if (x === undefined || x === '') return o % 2 ? 'reps' : U; if (o % 2 === 0 && last.u !== U && !isNaN(parseFloat(x))) return fmt(conv(parseFloat(x), last.u, U)); return x; };
+      const inp = (o, cls) => `<input class="${cls}" inputmode="${o % 2 ? 'numeric' : 'decimal'}" data-ps="${K}|${s}|${o}" value="${sv[o] !== undefined ? sv[o] : ''}" placeholder="${ph(o)}">`;
+      h += uni ? `<div class="srow uni"><b>S${s + 1}</b><span>Izq</span>${inp(0, 'w')}×${inp(1, 'reps')}<span>Der</span>${inp(2, 'w')}×${inp(3, 'reps')}</div>`
+        : `<div class="srow"><b>Serie ${s + 1}</b>${inp(0, 'w')}<span>${U} ×</span>${inp(1, 'reps')}<span>reps</span></div>`;
+    }
+    h += `<div class="stools"><button data-addset="${K}|${n}">➕ Serie</button><button data-uni="${e.key}" class="${uni ? 'on' : ''}">↔️ Un lado a la vez</button><button data-unit="${e.key}">⚖️ ${U === 'kg' ? '<b>kg</b> · lb' : 'kg · <b>lb</b>'}</button></div>`;
+    if (last) h += `<div class="lastt">La vez pasada: <b>${setsTxt(last)}</b></div>`;
+    h += '</div>';
+    if (C.progresion) h += `<div class="prog" data-sug="${e.key}">${sugerencia(e, dayIso, r)}</div>`;
+    return h;
+  }
+  function weekPlan() {
+    let h = `<div class="panel"><h3>🗓️ Cómo queda tu semana</h3><div class="wplan">`;
+    for (let i = 0; i < 7; i++) {
+      const p = planOf(wk, i), m = { recorrido: ' 🔄', mano: ' ✋', adelantado: ' ✅' }[p.how] || '';
+      h += `<button data-day="${i}" class="${i === sel ? 'on' : ''}"><b>${DN[i]} ${addDays(wk, i).getDate()}</b><span>${cleanT(C.dias[p.di].titulo)}${m}</span><i>${status(wk, i)}</i></button>`;
+    }
+    return h + `</div><p class="hint" style="margin:6px 0 0">🔄 se recorrió · ✋ lo elegí yo · ✅ ya lo adelanté</p></div>`;
+  }
+
   function viewFuerza() {
     const h = weights(), ids = Object.keys(h);
     let out = `<div class="panel"><h3>📈 Mi fuerza</h3><p class="hint">Así se mide tu progreso: por lo que levantas, no por la báscula. Anota el peso en cada ejercicio cuando estés en el gym.</p>`;
     if (!ids.length) out += `<p style="font-size:13.5px">Todavía no hay pesos anotados. 💪 Cuando anotes el peso de un ejercicio, aquí verás cómo vas subiendo.</p>`;
     ids.forEach(id => {
-      const a = h[id], first = a[0].v, last = a[a.length - 1].v, max = Math.max(...a.map(x => x.v)), diff = +(last - first).toFixed(1);
-      out += `<div class="str"><span>${NAME[id] || (EJ[id] || {}).n || id}<br><small style="color:var(--muted)">Inicio ${first} · Ahora ${setTxt(a[a.length - 1])} · Récord ${max} ${UNI}</small></span><span class="${diff > 0 ? 'up' : ''}">${diff > 0 ? '▲ +' + diff : diff < 0 ? diff : '='}</span></div>`;
+      const base = id.replace(/~u$/, ''), U = unitOf(base), v = h[id].map(x => fmt(conv(x.v, x.u, U))), lx = h[id][h[id].length - 1];
+      const first = v[0], last = v[v.length - 1], max = Math.max(...v), diff = fmt(last - first);
+      const name = (NAME[base] || (EJ[base] || {}).n || base) + (id !== base ? ' (un lado)' : '');
+      out += `<div class="str"><span>${name}<br><small style="color:var(--muted)">Inicio ${first} · Ahora ${last} ${U}${lx.r ? ' × ' + lx.r : ''} · Récord ${max} ${U}</small></span>${SER ? spark(v) : ''}<span class="${diff > 0 ? 'up' : ''}">${diff > 0 ? '▲ +' + diff : diff < 0 ? diff : '='}</span></div>`;
     });
+    if (C.descarga) { const n = Math.max(0, C.descarga - weeksSince()); out += `<p class="hint" style="margin:8px 0 0">🪫 ${n ? 'Próxima semana de descarga en <b>' + n + '</b> semana' + (n > 1 ? 's' : '') : 'Esta semana te toca <b>descarga</b>: mitad de peso y sin fallo.'}</p>`; }
     out += `</div><div class="panel"><h3>🧠 ¿Cuándo subo de peso?</h3><p style="font-size:13px;margin:0">${C.fuerzaTexto || 'Si terminas tus series y te sobran <b>más de 3 repeticiones</b> dos entrenos seguidos, sube <b>un poquito</b> con ayuda de tu instructor. Si no puedes terminar con buena técnica, baja el peso. Nunca al fallo.'}</p></div>`;
     if (C.pesoCorporal) out += viewPesoCorporal();
     return out;
@@ -394,10 +506,17 @@
     const d = b.dataset;
     if (d.a === 'prev') { wk = addDays(wk, -7); }
     else if (d.a === 'next') { if (iso(wk) < iso(todayMon)) wk = addDays(wk, 7); }
-    else if (d.day !== undefined) { sel = +d.day; skipOpen = false; menuOpen = -1; }
+    else if (d.day !== undefined) { sel = +d.day; skipOpen = false; menuOpen = -1; pickOpen = false; }
     else if (d.menu !== undefined) { menuOpen = menuOpen === +d.menu ? -1 : +d.menu; }
     else if (d.op) { const [i, j] = d.op.split(':').map(Number), R = rec(wk, sel); R.mo = R.mo || {}; R.f = R.f || {}; if (R.mo[i] === j) { delete R.mo[i]; } else { R.mo[i] = j; R.f[i] = true; } save(); }
     else if (d.meal !== undefined) { const R = rec(wk, sel); R.f = R.f || {}; if (R.f[d.meal]) { delete R.f[d.meal]; if (R.mo) delete R.mo[d.meal]; } else R.f[d.meal] = true; save(); }
+    else if (d.a === 'pick') { pickOpen = !pickOpen; }
+    else if (d.pick !== undefined) { const R = rec(wk, sel); if (d.pick === 'auto') { delete R.di; delete R.dif; } else { R.di = +d.pick; delete R.dif; } pickOpen = false; save(); }
+    else if (d.a === 'deload') { mem.deload = iso(today); save(); }
+    else if (d.addset) { const [K, n] = d.addset.split('|'), R = rec(wk, sel), wd = K.endsWith('~u') ? 4 : 2; R.ps = R.ps || {};
+      const arr = R.ps[K] || (R.ps[K] = R.p[K] !== undefined ? [[R.p[K], (R.q || {})[K] || '']] : []); while (arr.length < +n) arr.push(Array(wd).fill('')); arr.push(Array(wd).fill('')); save(); }
+    else if (d.uni) { mem.uni = mem.uni || {}; if (mem.uni[d.uni]) delete mem.uni[d.uni]; else mem.uni[d.uni] = true; save(); }
+    else if (d.unit) { mem.un = mem.un || {}; mem.un[d.unit] = unitOf(d.unit) === 'lb' ? 'kg' : 'lb'; save(); }
     else if (d.a === 'skipopen') { skipOpen = true; }
     else if (d.a === 'skipcancel') { skipOpen = false; }
     else if (d.skip) { const R = rec(wk, sel); R.skip = d.skip; skipOpen = false; save(); }
@@ -406,7 +525,7 @@
     else if (d.tab) { tab = d.tab; window.scrollTo(0, 0); }
     else if (d.ag) { const R = rec(wk, sel); R.ag = R.ag || {}; if (R.ag[d.ag]) delete R.ag[d.ag]; else R.ag[d.ag] = true; save(); }
     else if (d.hab) { const R = rec(wk, sel); R.h = R.h || {}; if (R.h[d.hab]) delete R.h[d.hab]; else R.h[d.hab] = true; save(); }
-    else if (d.k) { const R = rec(wk, sel); R.c[d.k] = !R.c[d.k]; if (!R.c[d.k]) delete R.c[d.k]; save(); }
+    else if (d.k) { const R = rec(wk, sel); freeze(R); R.c[d.k] = !R.c[d.k]; if (!R.c[d.k]) delete R.c[d.k]; save(); }
     else if (d.water) { const R = rec(wk, sel), i = +d.water; R.w = R.w === i ? i - 1 : i; save(); }
     else if (d.pain) { const R = rec(wk, sel); R.k = R.k === d.pain ? '' : d.pain; save(); }
     else if (d.ci) { const k = iso(wk); mem.ci[k] = mem.ci[k] || {}; mem.ci[k][d.ci] = mem.ci[k][d.ci] === +d.v ? 0 : +d.v; save(); }
@@ -427,13 +546,27 @@
   });
   app.addEventListener('change', ev => {
     const t = ev.target;
-    if (t.dataset.q) { const R = rec(wk, sel); R.q = R.q || {}; const v = t.value.trim(); if (v) R.q[t.dataset.q] = v; else delete R.q[t.dataset.q]; save(); }
+    if (t.dataset.ps) {
+      const [K, s, o] = t.dataset.ps.split('|'), R = rec(wk, sel), base = K.replace(/~u$/, ''), wd = K.endsWith('~u') ? 4 : 2;
+      freeze(R); R.ps = R.ps || {}; R.q = R.q || {}; R.un = R.un || {};
+      const arr = R.ps[K] || (R.ps[K] = R.p[K] !== undefined ? [[R.p[K], R.q[K] || '']] : []);
+      while (arr.length <= +s) arr.push(Array(wd).fill(''));
+      while (arr[+s].length < wd) arr[+s].push('');
+      arr[+s][+o] = t.value.replace(',', '.').trim();
+      const b = bestOf(arr);
+      if (b) { R.p[K] = String(b[0]); if (b[1]) R.q[K] = String(b[1]); else delete R.q[K]; R.un[K] = unitOf(base); }
+      else { delete R.p[K]; delete R.q[K]; delete R.un[K]; if (!arr.some(x => x.some(v => v !== ''))) delete R.ps[K]; }
+      save();
+      if (C.autoDescanso && +o % 2 === 1 && t.value.trim()) { $('#timer').classList.add('open'); startTimer((C.descansos || [60, 90])[0]); }
+    }
+    if (t.dataset.q) { const R = rec(wk, sel); freeze(R); R.q = R.q || {}; const v = t.value.trim(); if (v) R.q[t.dataset.q] = v; else delete R.q[t.dataset.q]; save(); }
     if (t.hasAttribute('data-bw')) { const R = rec(wk, sel); const v = t.value.replace(',', '.').trim(); if (v) R.bw = v; else delete R.bw; save(); render(); }
     if (t.hasAttribute('data-goal')) { const v = t.value.replace(',', '.').trim(); if (v) mem.goal = v; else delete mem.goal; save(); render(); }
-    if (t.dataset.p) { const R = rec(wk, sel); const v = t.value.replace(',', '.').trim(); if (v) R.p[t.dataset.p] = v; else delete R.p[t.dataset.p]; save(); }
-    if (C.progresion && (t.dataset.p || t.dataset.q)) {
-      const k = t.dataset.p || t.dataset.q, j = C.dias[sel].items.findIndex((it, n) => keyOf(it, n) === k), box = app.querySelector(`[data-sug="${k}"]`);
-      if (j >= 0 && box) box.innerHTML = sugerencia(item(sel, j), iso(addDays(wk, sel)), peek(wk, sel) || {});
+    if (t.dataset.p) { const R = rec(wk, sel); freeze(R); const v = t.value.replace(',', '.').trim(); if (v) R.p[t.dataset.p] = v; else delete R.p[t.dataset.p]; save(); }
+    if (C.progresion && (t.dataset.p || t.dataset.q || t.dataset.ps)) {
+      const k = (t.dataset.p || t.dataset.q || t.dataset.ps.split('|')[0]).replace(/~u$/, ''), di = DI(wk, sel);
+      const j = C.dias[di].items.findIndex((it, n) => keyOf(it, n) === k), box = app.querySelector(`[data-sug="${k}"]`);
+      if (j >= 0 && box) box.innerHTML = sugerencia(item(di, j), iso(addDays(wk, sel)), peek(wk, sel) || {});
     }
     if (t.hasAttribute('data-ci-nota')) { const k = iso(wk); mem.ci[k] = mem.ci[k] || {}; mem.ci[k].nota = t.value.trim(); save(); render(); }
   });

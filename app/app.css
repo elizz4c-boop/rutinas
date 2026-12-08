@@ -155,3 +155,31 @@ nav.tabs button { font-size:11px; }
 .sug.up { background:#e5f6ec; }
 .sug.down { background:#fff6dc; }
 .sug.pr { background:#fff1c9; font-weight:700; }
+
+/* series, un lado, kg/lb */
+.sets { padding:0 12px 8px; }
+.srow { display:flex; align-items:center; gap:6px; margin-bottom:6px; font-size:12.5px; color:var(--muted); flex-wrap:wrap; }
+.srow b { width:58px; color:var(--ink); font-size:12.5px; }
+.srow.uni b { width:24px; }
+.srow input { width:66px; padding:7px 6px; border:2px solid var(--line); border-radius:10px; font:inherit; font-size:14px; }
+.srow input.reps { width:54px; }
+.srow.uni input { width:52px; }
+.srow.uni input.reps { width:44px; }
+.stools { display:flex; gap:6px; flex-wrap:wrap; margin:2px 0 6px; }
+.stools button { border:1.5px solid var(--line); background:#fff; border-radius:999px; padding:5px 10px; font:inherit; font-size:12px; color:var(--ink); }
+.stools button.on { background:#e4f0fb; border-color:var(--brand); }
+.lastt { font-size:12px; color:var(--muted); }
+.lastt b { color:var(--ink); }
+/* plan de la semana */
+.wplan { display:flex; flex-direction:column; gap:4px; }
+.wplan button { display:flex; align-items:center; gap:8px; border:none; background:#f6f8fa; border-radius:10px; padding:8px 10px; font:inherit; font-size:13px; text-align:left; color:var(--ink); }
+.wplan button.on { outline:2px solid var(--brand); }
+.wplan b { width:44px; flex-shrink:0; }
+.wplan span { flex:1; }
+.wplan i { font-style:normal; }
+.reasons button.on { background:#e4f0fb; border-color:var(--brand); }
+/* explicaciones, descarga, gráfica */
+.glos summary { font-weight:700; font-size:14px; cursor:pointer; }
+.glos p { font-size:13px; margin:8px 0 0; }
+.deload { background:#fff6dc; }
+.spark { flex-shrink:0; margin:0 8px; align-self:center; }

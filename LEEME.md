@@ -91,3 +91,9 @@ Lo que **no** copiamos a propósito: contar calorías, pesarse, rankings contra 
   - Si quedó 2 veces bajo el mínimo, baja ~10%.
   - Si hoy le gana a la vez pasada, muestra 🏆.
 - `k` en un ejercicio de `dias`: guarda su historial aparte cuando el mismo `id` se usa en otra variante. Ejemplo: `{ id: 'jalon', k: 'jalon_cerrado', ... }`.
+
+### Funciones avanzadas (opcionales, solo con su opción en config.js)
+- `rotativa: true`: el entreno que no se hizo se recorre solo. Hay un botón "🔄 Cambiar entreno de este día" y el panel "🗓️ Cómo queda tu semana". El entreno de cada día se guarda en `r.di`; `r.dif` significa que se congeló solo.
+- `series: true`: anotas peso × reps por serie (`r.ps`), un lado a la vez (clave `~u`, en `mem.uni`) y kg o lb por ejercicio (`mem.un`, `r.un`). El ejercicio puede llevar `series: n`.
+- `casa: 'id'` y `dc` en cada ejercicio: su alternativa en modo "Sin máquinas" (requiere que `modoCasa` no sea false).
+- `glosario: [[término, explicación]]`, `descarga: 7` (semanas) y `autoDescanso: true`.
