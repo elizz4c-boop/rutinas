@@ -101,3 +101,4 @@ Lo que **no** copiamos a propósito: contar calorías, pesarse, rankings contra 
 - `heavyDuty: true`: si te estancas 2 veces, la app te pide descansar un día más en vez de bajar el peso.
 - `tabComida: true`: la comida, el agua, los hábitos y el peso se mueven a la pestaña "🍽️ Comida", y "Hoy" se llama "🏋️ Entreno".
 - `descanso: seg` en un ejercicio: su botón ⏱️ y el descanso automático usan ese tiempo (por ejemplo, 40 en el finisher).
+- `aguaLitros: { min, max }`: el agua se lleva en litros, con botones de vaso, botella, termo y 1 L, o escribiendo el total. Los vasos ya marcados cuentan como ¼ L.

@@ -191,3 +191,11 @@ nav.tabs button { font-size:11px; }
 .como li { margin-bottom:3px; }
 .como p { margin:4px 0 0; }
 .stools .tbtn { background:#fff6dc; border-color:#f2c94c; font-weight:700; }
+
+/* agua en litros */
+.lit { font-size:14px; margin-bottom:6px; }
+.lit b { font-size:20px; color:#2f6fb5; }
+.lbar { margin-bottom:10px; background:#e8eef5; }
+.litbtns { display:flex; flex-wrap:wrap; gap:6px; }
+.litbtns button { flex:1 1 45%; border:2px solid #cfe2f7; background:#f3f8fe; border-radius:12px; padding:10px 6px; font:inherit; font-size:13px; font-weight:600; color:#2f6fb5; }
+.litbtns button.minus { flex-basis:100%; background:#fff; color:var(--muted); border-color:var(--line); font-weight:500; }

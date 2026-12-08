@@ -10,6 +10,9 @@
   const MES = ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
   const AGUA = C.agua || { min: 6, max: 8 };
   const META = C.diasMeta || 5;
+  const LIT = C.aguaLitros || null;            // {min, max} en litros: agua por litros en vez de vasos
+  const AMIN = LIT ? LIT.min : AGUA.min;
+  const waterOf = r => !r ? 0 : LIT ? (r.l != null ? r.l : (r.w || 0) * 0.25) : (r.w || 0);   // vasos viejos = ¼ L
   const HAB = C.habitos || [];                 // [[id, texto], ...] casillas diarias opcionales
   const UNI = C.unidad || 'kg';                // unidad del peso en los ejercicios
   const UNIC = C.unidadCuerpo || 'kg';         // unidad del peso corporal
@@ -155,7 +158,7 @@
     for (let i = 0; i < 7; i++) {
       const r = peek(w, i);
       if (status(w, i) === '✅') full++;
-      if (r) { water += r.w; if (r.w >= AGUA.min) hyd++; if (mealsCount(r) >= COMIDAS.length) meals++; if (r.skip) skips++; }
+      if (r) { water += waterOf(r); if (waterOf(r) >= AMIN) hyd++; if (mealsCount(r) >= COMIDAS.length) meals++; if (r.skip) skips++; }
     }
     return { full, water, hyd, meals, skips };
   }
@@ -213,7 +216,7 @@
     const P = [
       { k: '💪 Entreno', c: BRAND, d: doneCount(r, DI(w, i)), t: C.dias[DI(w, i)].items.length },
       { k: '🍽️ Comidas', c: '#f2994a', d: mealsCount(r), t: COMIDAS.length },
-      { k: '💧 Agua', c: '#4a90e2', d: Math.min(r.w || 0, AGUA.min), t: AGUA.min }
+      { k: '💧 Agua', c: '#4a90e2', d: Math.min(waterOf(r), AMIN), t: AMIN }
     ];
     if (HAB.length) P.push({ k: '✅ Hábitos', c: '#9b6bd6', d: HAB.filter(x => r.h && r.h[x[0]]).length, t: HAB.length });
     if (AG.length) { const B = agChecks(i); P.push({ k: '📋 Mi día', c: '#e5534b', d: B.filter(b => r.ag && r.ag[b.id]).length, t: B.length }); }
@@ -374,8 +377,18 @@
     return calRow() + `<div class="dayhead hasring" style="background:#fff1e3"><div class="mini">${ring([{ c: '#f2994a', d: P.reduce((a, p) => a + ratio(p), 0), t: P.length }], 66, 7, pct(P) + '%')}</div><h2>🍽️ Comida y hábitos</h2><p>${DNL[sel]} ${fecha(addDays(wk, sel))}</p></div>` + nutricion(r);
   }
   function nutricion(r) {
-    let h = `<div class="panel"><h3>💧 Agua de este día (meta: ${AGUA.min} a ${AGUA.max} vasos)</h3><div class="water">`;
-    for (let i = 1; i <= AGUA.max; i++) h += `<button data-water="${i}" class="${i <= r.w ? 'on' : ''}">🥛</button>`;
+    let h;
+    if (LIT) {
+      const L = waterOf(r), w = Math.min(100, Math.round(L / LIT.max * 100));
+      h = `<div class="panel"><h3>💧 Agua de este día (meta: ${LIT.min} a ${LIT.max} litros)</h3>
+        <div class="lit"><b>${+L.toFixed(2)} L</b> de ${LIT.min}–${LIT.max} L ${L >= LIT.min ? '✅' : ''}</div>
+        <div class="bar lbar"><i style="width:${w}%;background:#4a90e2"></i></div>
+        <div class="litbtns">${[[0.25, '🥛 Vaso ¼ L'], [0.5, '🧴 Botella ½ L'], [0.75, '🥤 Termo ¾ L'], [1, '💧 1 L']].map(([v, t]) => `<button data-lit="${v}">+ ${t}</button>`).join('')}<button data-lit="-0.25" class="minus">↩️ −¼ L</button></div>
+        <div class="peso" style="padding:8px 0 0">O escribe el total: <input inputmode="decimal" data-litros value="${L ? +L.toFixed(2) : ''}" placeholder="L"> litros</div><div>`;
+    } else {
+      h = `<div class="panel"><h3>💧 Agua de este día (meta: ${AGUA.min} a ${AGUA.max} vasos)</h3><div class="water">`;
+      for (let i = 1; i <= AGUA.max; i++) h += `<button data-water="${i}" class="${i <= r.w ? 'on' : ''}">🥛</button>`;
+    }
     const f = r.f || {}, nm = mealsCount(r);
     h += `</div></div>
       <div class="panel"><h3>🍽️ Mis comidas de hoy (${nm} de ${COMIDAS.length})</h3>
@@ -396,7 +409,7 @@
     for (let i = 0; i < 7; i++) {
       const r = peek(wk, i), pain = r && r.k ? (r.k === 'no' ? '' : r.k === 'poco' ? ' · dolor: poquito' : ' · dolor: sí') : '';
       const di = DI(wk, i), ent = r && r.skip && doneCount(r, di) < C.dias[di].items.length ? `no pudo (${motivo(r.skip).replace(/^\S+\s/, '').toLowerCase()})` : `${doneCount(r, di)}/${C.dias[di].items.length}`;
-      t += `${status(wk, i)} ${DNL[i]}${ROT ? ' (' + cleanT(C.dias[di].titulo) + ')' : ''}: ${ent} · 🍽️${mealsCount(r)}/${COMIDAS.length} · 💧${r ? r.w : 0} vasos${pain}\n`;
+      t += `${status(wk, i)} ${DNL[i]}${ROT ? ' (' + cleanT(C.dias[di].titulo) + ')' : ''}: ${ent} · 🍽️${mealsCount(r)}/${COMIDAS.length} · 💧${LIT ? +waterOf(r).toFixed(2) + ' L' : (r ? r.w : 0) + ' vasos'}${pain}\n`;
     }
     t += `\nDías completos: ${s.full} (meta ${META}) · Comidas completas: ${s.meals}/7 días · Racha: ${streak()} semanas`;
     t += `\n🎯 Metas de la semana: ${pct(sumParts(weekDays(wk)))}%`;
@@ -561,6 +574,7 @@
     else if (d.ag) { const R = rec(wk, sel); R.ag = R.ag || {}; if (R.ag[d.ag]) delete R.ag[d.ag]; else R.ag[d.ag] = true; save(); }
     else if (d.hab) { const R = rec(wk, sel); R.h = R.h || {}; if (R.h[d.hab]) delete R.h[d.hab]; else R.h[d.hab] = true; save(); }
     else if (d.k) { const R = rec(wk, sel); freeze(R); R.c[d.k] = !R.c[d.k]; if (!R.c[d.k]) delete R.c[d.k]; save(); }
+    else if (d.lit) { const R = rec(wk, sel); R.l = Math.max(0, Math.round((waterOf(R) + +d.lit) * 100) / 100); save(); }
     else if (d.water) { const R = rec(wk, sel), i = +d.water; R.w = R.w === i ? i - 1 : i; save(); }
     else if (d.pain) { const R = rec(wk, sel); R.k = R.k === d.pain ? '' : d.pain; save(); }
     else if (d.ci) { const k = iso(wk); mem.ci[k] = mem.ci[k] || {}; mem.ci[k][d.ci] = mem.ci[k][d.ci] === +d.v ? 0 : +d.v; save(); }
@@ -599,6 +613,7 @@
     }
     if (t.dataset.q) { const R = rec(wk, sel); freeze(R); R.q = R.q || {}; const v = t.value.trim(); if (v) R.q[t.dataset.q] = v; else delete R.q[t.dataset.q]; save(); }
     if (t.hasAttribute('data-bw')) { const R = rec(wk, sel); const v = t.value.replace(',', '.').trim(); if (v) R.bw = v; else delete R.bw; save(); render(); }
+    if (t.hasAttribute('data-litros')) { const R = rec(wk, sel), v = parseFloat(t.value.replace(',', '.')); if (!isNaN(v) && v >= 0) R.l = Math.round(v * 100) / 100; else delete R.l; save(); render(); }
     if (t.hasAttribute('data-goal')) { const v = t.value.replace(',', '.').trim(); if (v) mem.goal = v; else delete mem.goal; save(); render(); }
     if (t.dataset.p) { const R = rec(wk, sel); freeze(R); const v = t.value.replace(',', '.').trim(); if (v) R.p[t.dataset.p] = v; else delete R.p[t.dataset.p]; save(); }
     if (C.progresion && (t.dataset.p || t.dataset.q || t.dataset.ps)) {

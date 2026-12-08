@@ -6,6 +6,7 @@ window.CLIENTE = {
   marca: { nombre: 'Mi Plan', color: '#2f80ed' },
   diasMeta: 6,
   agua: { min: 10, max: 12 },
+  aguaLitros: { min: 3, max: 4 },   // agua por litros (botellas), no por vasos
   modoCasa: true,             // botón "Sin máquinas" para entrenar en casa (campo casa en cada ejercicio)
   rotativa: true,             // si no entrenas un día, el entreno se recorre solo
   ciclo: { descanso: 1 },     // Heavy Duty: Torso A → Pierna A → Torso B → Pierna B, con 1 día de descanso mínimo entre entrenos
