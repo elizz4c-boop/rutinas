@@ -392,7 +392,7 @@
     const f = r.f || {}, nm = mealsCount(r);
     h += `</div></div>
       <div class="panel"><h3>🍽️ Mis comidas de hoy (${nm} de ${COMIDAS.length})</h3>
-        <p class="hint">Marca cada comida que hiciste. Comer las ${COMIDAS.length} te da energía para crecer y entrenar.</p>
+        <p class="hint">Marca cada comida que hiciste. Comer las ${COMIDAS.length} te da energía para crecer y entrenar.</p>${C.medidas ? `<p class="hint">${C.medidas}</p>` : ''}
         <div class="meals">${COMIDAS.map((m, i) => {
           const op = MENU[i] || [];
           return `<div class="mrow"><button data-meal="${i}" class="${f[i] ? 'on' : ''}"><span class="mc">${f[i] ? '✓' : ''}</span>${m}</button>${op.length ? `<button class="mopt" data-menu="${i}" aria-label="Ver opciones">${menuOpen === i ? '▲' : '📖'}</button>` : ''}</div>${menuOpen === i && op.length ? `<div class="mlist">${op.map((o, j) => `<button data-op="${i}:${j}" class="${r.mo && r.mo[i] === j ? 'on' : ''}">${r.mo && r.mo[i] === j ? '✓ ' : ''}${o}</button>`).join('')}</div>` : ''}`;
@@ -623,6 +623,12 @@
     }
     if (t.hasAttribute('data-ci-nota')) { const k = iso(wk); mem.ci[k] = mem.ci[k] || {}; mem.ci[k].nota = t.value.trim(); save(); render(); }
   });
+
+  // Si la página se quedó abierta y ya cambió el día, recarga para mostrar el día de hoy
+  const nuevoDia = () => { if (iso(new Date()) !== iso(today)) location.reload(); };
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) nuevoDia(); });
+  window.addEventListener('focus', nuevoDia); window.addEventListener('pageshow', nuevoDia);
+  setInterval(nuevoDia, 60000);
 
   render();
 })();
