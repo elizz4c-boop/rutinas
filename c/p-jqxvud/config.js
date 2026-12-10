@@ -33,7 +33,7 @@ window.CLIENTE = {
   // 🧮 Armar mi comida: metas de kcal y proteína por comida (mismo orden que "comidas"). refri = lo que hay en casa (ids de app/alimentos.js).
   armar: {
     metas: [690, 430, 650, 410, 600, 430],
-    prot: [40, 30, 45, 15, 40, 35],
+    prot: [35, 25, 35, 15, 30, 30],   // ~170 g al día = 2.1 g/kg (Morton 2018: más de 1.6–2.2 g/kg ya no suma músculo)
     sugerida: [['huevo', 'tortilla', 'platano', 'leche'], ['proteina', 'avena', 'platano', 'leche'], ['pollo', 'arroz', 'frijol', 'brocoli'],
                ['pan', 'cacahuate', 'platano'], ['tilapia', 'papa', 'arroz', 'brocoli'], ['salmon', 'arroz', 'lechuga', 'pepino']],
     refri: ['huevo', 'claras', 'pollo', 'res', 'tilapia', 'salmon', 'atun', 'proteina', 'yogur', 'barrita', 'tortilla', 'pan', 'arroz', 'frijol', 'papa', 'pasta', 'pastasem', 'avena', 'galletas', 'yoplait', 'platano', 'manzana', 'mandarina', 'leche', 'brocoli', 'zanahoria', 'lechuga', 'pepino', 'cacahuate', 'mayonesa', 'queso']
