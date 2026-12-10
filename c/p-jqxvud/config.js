@@ -28,32 +28,39 @@ window.CLIENTE = {
 
   comidas: ['🌅 Desayuno 4:15', '🥤 Merienda 9:30', '🍱 Comida 12:00', '🍌 Snack 2:30', '🍲 Comida fuerte 5:15', '🌙 Cena 9:00'],
   // Báscula: carnes, arroz, papa y pasta se pesan YA COCIDOS. Taza = taza medidora de 240 ml.
-  medidas: '⚖️ <b>Cómo medir:</b> carnes, arroz, papa y pasta se pesan <b>ya cocidos</b>. Taza = <b>taza medidora de 240 ml</b> (8 oz). Vaso de leche = 240 ml. Cda = cucharada sopera (15 ml).',
+  // Cada opción de una misma comida da casi las mismas calorías: el día suma ~3,100–3,350 kcal con la combinación que elijas.
+  medidas: '⚖️ <b>Cómo medir:</b> carnes, arroz, papa y pasta se pesan <b>ya cocidos</b>. Avena, en crudo. Taza = <b>taza medidora de 240 ml</b>. Vaso de leche = 240 ml. Cda = cucharada sopera. Rebanada de pan integral ≈ 35 g. Huevo grande ≈ 50 g.<br>🎯 <b>Meta de volumen: unas 3,200 kcal al día.</b> Escoge la opción que quieras de cada comida: todas suman casi lo mismo.',
   menu: {
-    0: ['2 huevos (100 g) + claras 240 g (1 taza) · 3 tortillas de maíz (90 g) · 1 plátano (120 g sin cáscara) · leche 240 ml',
-        'Avena 60 g cruda (¾ taza) cocida en leche 240 ml + plátano 120 g · 2 huevos (100 g) + claras 240 g',
-        'Omelette: 2 huevos (100 g) + claras 150 g + queso 30 g · 2 tortillas (60 g) · fruta 150 g · leche 240 ml'],
-    1: ['Batido: proteína 30 g (1 scoop) + leche 240 ml + plátano 120 g',
-        'Yogur griego alto en proteína 170 g + manzana (180 g) o 2 mandarinas (150 g)',
-        'Ensalada de atún: 1 lata escurrida (110–120 g) + lechuga y pepino 100 g + mayonesa 15 g (1 cda) + 3 tortillas (90 g) o 10 galletas saladas (30 g)'],
-    2: ['Pollo 150 g cocido · arroz 160 g cocido (1 taza) · frijoles 90 g cocidos (½ taza) · verduras 100 g',
-        '4 tacos: carne de res 150 g cocida + 4 tortillas (120 g) · frijoles 90 g (½ taza)',
-        'Tilapia 150 g cocida · arroz 160 g cocido (1 taza) · verduras 100–150 g'],
-    3: ['Quesadilla: 2 tortillas (60 g) + queso 30 g + plátano 120 g',
-        'Barrita de proteína (60 g, unos 20 g de proteína) + plátano 120 g',
-        '2 tortillas (60 g) o 2 rebanadas de pan (60 g) + crema de cacahuate 32 g (2 cdas) + plátano 120 g'],
-    4: ['Pollo 200 g cocido · arroz 160 g cocido (1 taza) · frijoles 170 g (1 taza) · brócoli y zanahoria 150 g',
-        'Carne de res 170 g cocida · papa 300 g cocida · frijoles 90 g (½ taza) · verduras 100–150 g',
-        'Pasta con carne molida, papa y zanahoria (de la semana): 550–600 g (unas 3 tazas) · si sale con poca carne, agrega 1 huevo (50 g) o leche 240 ml'],
-    5: ['Salmón o tilapia 170 g cocido · papa 150–200 g cocida · verduras 100–150 g',
-        'Omelette: 2 huevos (100 g) + claras 150 g · 2 tortillas (60 g) · verduras 100 g',
-        'Si es muy tarde: batido con proteína 30 g + leche 240 ml']
+    0: ['🍳 Huevos revueltos: 3 huevos + claras 100 g · 3 tortillas de maíz (90 g) · plátano 120 g · leche 240 ml  (~690 kcal · 45 g proteína)',
+        '🥚 Huevos cocidos: 3 huevos cocidos · 2 rebanadas de pan integral (70 g) con crema de cacahuate 16 g (1 cda) · plátano 120 g · leche 240 ml  (~710 kcal · 41 g)',
+        '🥣 Avena: avena 70 g cruda cocida en leche 240 ml + 1 scoop de proteína (30 g) + plátano 120 g · 1 huevo cocido  (~690 kcal · 49 g)',
+        '🧀 Omelette: 2 huevos + claras 150 g + queso 30 g · 2 rebanadas de pan integral (70 g) · fruta 150 g · leche 240 ml  (~680 kcal · 54 g)'],
+    1: ['🥤 Batido: proteína 30 g + leche 240 ml + plátano 120 g + avena 30 g (licuada)  (~460 kcal · 37 g)',
+        '🥛 Yogur griego alto en proteína 170 g + plátano 120 g + avena 40 g + miel 10 g (1 cdita grande)  (~430 kcal · 25 g)',
+        '🐟 Sándwich de atún: 1 lata escurrida (115 g) + mayonesa 15 g + lechuga y pepino 60 g · 2 rebanadas de pan integral (70 g)  (~420 kcal · 39 g)',
+        '🥚 2 huevos cocidos · 2 rebanadas de pan integral (70 g) · 1 manzana (180 g)  (~420 kcal · 22 g)'],
+    2: ['🍗 Pollo 150 g · arroz 200 g (1¼ taza) · frijoles 90 g (½ taza) · verduras 100 g  (~670 kcal · 62 g)',
+        '🌮 Tacos: carne de res 120 g + 4 tortillas (120 g) · frijoles 90 g · cebolla y cilantro  (~670 kcal · 47 g)',
+        '🐟 Tilapia 170 g · arroz 200 g · frijoles 90 g · verduras 100 g  (~640 kcal · 60 g)',
+        '🍝 Pasta de la semana (carne molida, papa y zanahoria): 450 g  (~650 kcal · 34 g)'],
+    3: ['🥜 2 rebanadas de pan integral (70 g) + crema de cacahuate 24 g (1½ cda) + plátano 120 g  (~420 kcal · 16 g)',
+        '🧀 Quesadilla: 3 tortillas (90 g) + queso 45 g · 1 mandarina  (~380 kcal · 16 g)',
+        '🍫 Barrita de proteína (60 g, 20 g de proteína) + plátano 120 g + leche 240 ml  (~440 kcal · 29 g)',
+        '🥣 Avena rápida: avena 50 g + leche 240 ml + plátano 120 g  (~420 kcal · 16 g)'],
+    4: ['🍗 Pollo 150 g · arroz 160 g (1 taza) · frijoles 90 g · verduras 100 g  (~620 kcal · 61 g)',
+        '🥩 Carne de res 150 g · papa 250 g · verduras 100 g  (~580 kcal · 46 g)',
+        '🍝 Pasta de la semana: 425 g  (~620 kcal · 32 g)',
+        '🐟 Tilapia 150 g · papa 300 g · 2 tortillas (60 g) · verduras 100 g  (~620 kcal · 50 g)'],
+    5: ['🐟 Salmón 120 g · papa 150 g · verduras 100 g  (~410 kcal · 31 g)',
+        '🍳 Omelette: 2 huevos + claras 150 g + queso 30 g · 1 rebanada de pan integral (35 g) · verduras 100 g  (~430 kcal · 43 g)',
+        '☕ Café con proteína: café descafeinado + leche 240 ml + 1 scoop de proteína (30 g) · 2 rebanadas de pan integral (70 g)  (~415 kcal · 41 g)',
+        '🍗 Pollo 150 g · arroz 120 g (¾ taza) · verduras 100 g  (~440 kcal · 52 g)']
   },
 
   // Mi día: horario. Los bloques con id se marcan y cuentan en el círculo.
   agenda: [
     { dias: [0, 1, 2, 3, 4], nombre: 'Día de trabajo', nota: 'Si sales a las 4 o 5, recorre todo lo de la tarde. Lo importante: comer, entrenar, bañarte y dormir. Si un día estás muy cansado, corta el estudio a 10:00.', bloques: [
-      { h: '4:00', t: '⏰ Despertar · creatina, multi y omega', id: 'despertar' },
+      { h: '4:00', t: '⏰ Despertar · multi y omega', id: 'despertar' },
       { h: '4:15', t: '🌅 Desayuno' },
       { h: '4:30–6:00', t: '🇺🇸 Manejo: inglés en voz alta', s: 'Repite frases, no solo escuches', id: 'ingles' },
       { h: '7:00', t: '💼 Trabajo' },
@@ -65,13 +72,14 @@ window.CLIENTE = {
       { h: '5:30–6:45', t: '🎬 Edición o 📖 lectura', s: 'Mientras bajas la comida', id: 'edicion' },
       { h: '6:55', t: '🚗 Al gym (4 min)' },
       { h: '7:00–8:30', t: '🏋️ Gym, si te toca (mira "Entreno")', s: 'Heavy Duty: un día entrenas y al siguiente descansas' },
-      { h: '8:30–9:00', t: '🚿 Baño' },
+      { h: '8:30', t: '☕ Café después de entrenar (descafeinado) + 💊 creatina 5 g', s: 'Descafeinado para no quitarte el sueño. Los días sin gym, la creatina va con la cena.' },
+      { h: '8:35–9:00', t: '🚿 Baño' },
       { h: '9:00', t: '🌙 Cena (puedes cenar mientras estudias)' },
       { h: '9:00–11:00', t: '📚 Estudio de negocios', id: 'estudio' },
       { h: '11:00', t: '😴 A dormir · celular lejos', id: 'dormir' }
     ]},
     { dias: [5], nombre: 'Sábado', nota: 'Unos sábados hay detailing; otros, gym en la mañana y luego pendientes.', bloques: [
-      { h: 'Mañana', t: '🏋️ Gym o 🚗 detailing' },
+      { h: 'Mañana', t: '🏋️ Gym o 🚗 detailing', s: 'Si entrenas en la mañana, el café después puede ser normal. Creatina 5 g al terminar.' },
       { h: '', t: '🍽️ Tus 6 comidas, aunque estés trabajando' },
       { h: 'Tarde', t: '📋 Pendientes' },
       { h: '1 h', t: '🎬 Edición', id: 'edicion' },
@@ -86,7 +94,7 @@ window.CLIENTE = {
     ]}
   ],
 
-  habitos: [['creatina', '💊 Creatina 5 g'], ['multi', '💙 Multivitamínico'], ['omega', '🐟 Omega 3'],
+  habitos: [['creatina', '💊 Creatina 5 g (después de entrenar o con la cena)'], ['multi', '💙 Multivitamínico'], ['omega', '🐟 Omega 3'],
             ['proteina', '🥩 Llegué a mi proteína'], ['sueno', '😴 Dormí 7–9 h'], ['pasos', '🚶 8,000+ pasos']],
 
   reglas: [
