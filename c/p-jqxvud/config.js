@@ -30,6 +30,14 @@ window.CLIENTE = {
   // Báscula: carnes, arroz, papa y pasta se pesan YA COCIDOS. Taza = taza medidora de 240 ml.
   // Cada opción de una misma comida da casi las mismas calorías: el día suma ~3,100–3,350 kcal con la combinación que elijas.
   medidas: '⚖️ <b>Cómo medir:</b> carnes, arroz, papa y pasta se pesan <b>ya cocidos</b>. Avena, en crudo. Taza = <b>taza medidora de 240 ml</b>. Vaso de leche = 240 ml. Cda = cucharada sopera. Rebanada de pan integral ≈ 35 g. Huevo grande ≈ 50 g.<br>🎯 <b>Meta de volumen: unas 3,200 kcal al día.</b> Escoge la opción que quieras de cada comida: todas suman casi lo mismo.',
+  // 🧮 Armar mi comida: metas de kcal y proteína por comida (mismo orden que "comidas"). refri = lo que hay en casa (ids de app/alimentos.js).
+  armar: {
+    metas: [690, 430, 650, 410, 600, 430],
+    prot: [40, 30, 45, 15, 40, 35],
+    sugerida: [['huevo', 'tortilla', 'platano', 'leche'], ['proteina', 'avena', 'platano', 'leche'], ['pollo', 'arroz', 'frijol', 'brocoli'],
+               ['pan', 'cacahuate', 'platano'], ['tilapia', 'papa', 'arroz', 'brocoli'], ['salmon', 'arroz', 'lechuga', 'pepino']],
+    refri: ['huevo', 'claras', 'pollo', 'res', 'tilapia', 'salmon', 'atun', 'proteina', 'yogur', 'barrita', 'tortilla', 'pan', 'arroz', 'frijol', 'papa', 'pasta', 'pastasem', 'avena', 'galletas', 'yoplait', 'platano', 'manzana', 'mandarina', 'leche', 'brocoli', 'zanahoria', 'lechuga', 'pepino', 'cacahuate', 'mayonesa', 'queso']
+  },
   menu: {
     0: ['🍳 Huevos revueltos: 3 huevos + claras 100 g · 3 tortillas de maíz (90 g) · plátano 120 g · leche 240 ml  (~690 kcal · 45 g proteína)',
         '🥚 Huevos cocidos: 3 huevos cocidos · 2 rebanadas de pan integral (70 g) con crema de cacahuate 16 g (1 cda) · plátano 120 g · leche 240 ml  (~710 kcal · 41 g)',

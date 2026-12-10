@@ -34,6 +34,7 @@ rutinas/
 
 - `comidas`: lista de comidas para marcar. Si no la pones, usa las 5 del plan (desayuno, colación, comida, snack antes del gym, cena).
 - `medidas`: texto que sale arriba de las comidas para explicar cómo medir (báscula, tamaño de taza).
+- `armar`: botón 🧮 en cada comida para armarla con lo del refri. `metas` = kcal por comida, `prot` = gramos de proteína por comida, `sugerida` = combinación recomendada por comida, `refri` = ids de `app/alimentos.js` que hay en casa. La app calcula las cantidades para llegar a las calorías (si cambias tortillas por pan, ajusta las rebanadas). Hay que cargar `app/alimentos.js` en el index.
 - `menu`: opciones de cada comida, por número (0 = la primera comida). Si está vacío, solo salen las casillas.
 - `motivos`: motivos del botón "Hoy no puedo entrenar". Ejemplo: `[['trabajo','💼 Trabajo'], ['otro','🤷 Otro']]`.
 - `habitos`: casillas diarias extra, como `[['creatina','💊 Creatina 5 g'], ['sueno','😴 Dormí 7–9 h']]`.

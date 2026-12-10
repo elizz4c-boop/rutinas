@@ -43,7 +43,7 @@
   const today = new Date(), todayMon = monday(today), todayIdx = (today.getDay() + 6) % 7;
   if (!mem.start) { mem.start = iso(today); save(); }
 
-  let wk = todayMon, sel = todayIdx, tab = 'hoy', mode = C.modoCasa === false ? 'gym' : (mem.mode || 'gym'), skipOpen = false, menuOpen = -1, pickOpen = false;
+  let wk = todayMon, sel = todayIdx, tab = 'hoy', mode = C.modoCasa === false ? 'gym' : (mem.mode || 'gym'), skipOpen = false, menuOpen = -1, pickOpen = false, armOpen = -1;
   const MENU = C.menu || {};
   const COMIDAS = C.comidas || ['🌅 Desayuno', '🍎 Colación', '🍲 Comida', '🥪 Snack antes del gym', '🌙 Cena'];
   const MOTIVOS = C.motivos || [['trabajo', '💼 Trabajo'], ['escuela', '📚 Escuela'], ['cansancio', '😴 Mucho cansancio'], ['dolor', '🩹 Me duele algo'], ['otro', '🤷 Otro']];
@@ -376,6 +376,53 @@
     const r = peek(wk, sel) || { c: {}, w: 0, k: '', p: {} }, P = dayParts(wk, sel).filter(p => !p.k.includes('Entreno') && !p.k.includes('Mi día'));
     return calRow() + `<div class="dayhead hasring" style="background:#fff1e3"><div class="mini">${ring([{ c: '#f2994a', d: P.reduce((a, p) => a + ratio(p), 0), t: P.length }], 66, 7, pct(P) + '%')}</div><h2>🍽️ Comida y hábitos</h2><p>${DNL[sel]} ${fecha(addDays(wk, sel))}</p></div>` + nutricion(r);
   }
+  // ---------- Armar mi comida con lo del refri ----------
+  const ARM = C.armar && window.ALIM ? C.armar : null, AL = window.ALIM || {};
+  const fracTxt = n => { let w = Math.floor(n + 1e-9), q = Math.round((n - w) * 4); if (q === 4) { w++; q = 0; } return ((w ? w : '') + ['', '¼', '½', '¾'][q]) || '0'; };
+  const stepG = a => a.u ? a.u[2] * (a.paso || 1) : (a.g === 'grasa' ? 5 : 10);
+  const roundG = (a, g) => { const st = stepG(a); return Math.max(a.u ? st : 0, Math.round(g / st) * st); };
+  const armIds = (r, i) => ((r && r.ar && r.ar[i]) || (ARM.sugerida || [])[i] || []).filter(id => AL[id]);
+  function armar(i, ids) {
+    const T = (ARM.metas || [])[i] || 500, PT = (ARM.prot || [])[i] || 25, out = {};
+    let k = 0, p = 0;
+    const sum = () => { k = 0; p = 0; for (const id in out) { k += AL[id].k * out[id] / 100; p += AL[id].p * out[id] / 100; } };
+    const by = g => ids.filter(id => AL[id].g === g);
+    const ver = by('verdura'); ver.forEach(id => { out[id] = Math.max(50, Math.round(120 / ver.length / 10) * 10); });
+    ['fruta', 'lacteo', 'grasa'].forEach(g => by(g).forEach(id => { const a = AL[id]; out[id] = a.u ? a.u[2] * (a.fijo || 1) : 100; }));
+    sum();
+    const pr = by('prot');
+    if (pr.length) { const need = Math.max(0, PT - p) / pr.length; pr.forEach(id => { const a = AL[id]; out[id] = roundG(a, Math.min(a.max || 250, need / a.p * 100)); }); sum(); }
+    // completar las calorías: primero carbohidratos; si no hay, proteína, fruta, leche o grasa
+    for (const g of ['carb', 'prot', 'fruta', 'lacteo', 'grasa']) {
+      const L = by(g); if (!L.length) continue;
+      if (T - k < 40 && g !== 'carb') break;
+      L.forEach(id => delete out[id]); sum();
+      const rest = Math.max(0, T - k) / L.length;
+      L.forEach(id => { const a = AL[id]; out[id] = roundG(a, Math.min(a.max || 600, rest / a.k * 100)); }); sum();
+      if (T - k < 40) break;
+    }
+    return { out, k: Math.round(k), p: Math.round(p), T, PT };
+  }
+  function cantTxt(id, g) {
+    const a = AL[id];
+    if (a.u) { const n = g / a.u[2]; return `${fracTxt(n)} ${n > 1 ? a.u[1] : a.u[0]}${a.g === 'lacteo' ? '' : ` (${Math.round(g)} g)`}`; }
+    return `${Math.round(g)} g${a.coc ? ' cocido' : ''}${a.taza ? ` (≈ ${fracTxt(g / a.taza)} taza${g / a.taza > 1.1 ? 's' : ''})` : ''}`;
+  }
+  const mealKcal = (r, i) => ARM && r && r.f && r.f[i] ? (r.ar && r.ar[i] ? armar(i, armIds(r, i)).k : (ARM.metas || [])[i] || 0) : 0;
+  function armPanel(r, i, done) {
+    const ids = armIds(r, i), res = armar(i, ids), ok = Math.abs(res.k - res.T) <= res.T * 0.07;
+    const refri = (ARM.refri || Object.keys(AL)).filter(id => AL[id]);
+    const rows = Object.keys(res.out).map(id => res.out[id] > 0 ? `<li>${AL[id].e} <b>${AL[id].n}:</b> ${cantTxt(id, res.out[id])} <small>· ${Math.round(AL[id].k * res.out[id] / 100)} kcal</small></li>` : `<li class="no">${AL[id].e} ${AL[id].n}: ya no cabe en esta comida</li>`).join('');
+    return `<div class="arm">
+      <div class="armtot"><b>${res.k} de ${res.T} kcal</b> ${ok ? '✅' : res.k < res.T ? '⬇️ te faltan ' + (res.T - res.k) : '⬆️ te pasas ' + (res.k - res.T)} · 🥩 ${res.p} g de proteína (meta ${res.PT})
+        <div class="bar"><i style="width:${Math.min(100, Math.round(res.k / res.T * 100))}%;background:${ok ? '#27ae60' : '#f2994a'}"></i></div></div>
+      ${rows ? `<ul class="armres">${rows}</ul>` : '<p class="hint">Escoge abajo lo que vas a comer.</p>'}
+      <p class="hint">Toca lo que tienes en el refri. Si cambias algo (por ejemplo tortillas por pan), las cantidades se ajustan solas para llegar a tus calorías.</p>
+      ${ALIM_GRUPOS.map(([g, t]) => { const L = refri.filter(id => AL[id].g === g); return L.length ? `<div class="armg"><b>${t}</b><div class="chips">${L.map(id => `<button data-ali="${i}:${id}" class="${ids.includes(id) ? 'on' : ''}">${AL[id].e} ${AL[id].n}</button>`).join('')}</div></div>` : ''; }).join('')}
+      <div class="armbtns"><button data-armsug="${i}">⭐ Recomendada</button><button data-armok="${i}" class="okb">${done ? '✓ Ya la marqué' : '✓ Comí esto'}</button></div>
+    </div>`;
+  }
+
   function nutricion(r) {
     let h;
     if (LIT) {
@@ -392,10 +439,10 @@
     const f = r.f || {}, nm = mealsCount(r);
     h += `</div></div>
       <div class="panel"><h3>🍽️ Mis comidas de hoy (${nm} de ${COMIDAS.length})</h3>
-        <p class="hint">Marca cada comida que hiciste. Comer las ${COMIDAS.length} te da energía para crecer y entrenar.</p>${C.medidas ? `<p class="hint">${C.medidas}</p>` : ''}
+        <p class="hint">Marca cada comida que hiciste. Comer las ${COMIDAS.length} te da energía para crecer y entrenar.${ARM ? ' Toca 🧮 para armar tu comida con lo que hay en el refri.' : ''}</p>${ARM ? (() => { const tot = (ARM.metas || []).reduce((a, b) => a + b, 0), hecho = COMIDAS.reduce((a, _, i) => a + mealKcal(r, i), 0); return `<div class="kcalday">🔥 Calorías de hoy: <b>${hecho.toLocaleString('en-US')} de ${tot.toLocaleString('en-US')}</b><div class="bar"><i style="width:${Math.min(100, Math.round(hecho / tot * 100))}%;background:#f2994a"></i></div></div>`; })() : ''}${C.medidas ? `<p class="hint">${C.medidas}</p>` : ''}
         <div class="meals">${COMIDAS.map((m, i) => {
           const op = MENU[i] || [];
-          return `<div class="mrow"><button data-meal="${i}" class="${f[i] ? 'on' : ''}"><span class="mc">${f[i] ? '✓' : ''}</span>${m}</button>${op.length ? `<button class="mopt" data-menu="${i}" aria-label="Ver opciones">${menuOpen === i ? '▲' : '📖'}</button>` : ''}</div>${menuOpen === i && op.length ? `<div class="mlist">${op.map((o, j) => `<button data-op="${i}:${j}" class="${r.mo && r.mo[i] === j ? 'on' : ''}">${r.mo && r.mo[i] === j ? '✓ ' : ''}${o}</button>`).join('')}</div>` : ''}`;
+          return `<div class="mrow"><button data-meal="${i}" class="${f[i] ? 'on' : ''}"><span class="mc">${f[i] ? '✓' : ''}</span>${m}</button>${op.length ? `<button class="mopt" data-menu="${i}" aria-label="Ver opciones">${menuOpen === i ? '▲' : '📖'}</button>` : ''}${ARM ? `<button class="mopt" data-arm="${i}" aria-label="Armar con lo del refri">${armOpen === i ? '▲' : '🧮'}</button>` : ''}</div>${ARM && armOpen === i ? armPanel(r, i, f[i]) : ''}${menuOpen === i && op.length ? `<div class="mlist">${op.map((o, j) => `<button data-op="${i}:${j}" class="${r.mo && r.mo[i] === j ? 'on' : ''}">${r.mo && r.mo[i] === j ? '✓ ' : ''}${o}</button>`).join('')}</div>` : ''}`;
         }).join('')}</div>
       </div>
       ${HAB.length ? `<div class="panel"><h3>✅ Mis hábitos de hoy (${HAB.filter(x => r.h && r.h[x[0]]).length} de ${HAB.length})</h3><div class="habs">${HAB.map(([id, t]) => `<button data-hab="${id}" class="${r.h && r.h[id] ? 'on' : ''}"><span class="mc">${r.h && r.h[id] ? '✓' : ''}</span>${t}</button>`).join('')}</div></div>` : ''}
@@ -554,8 +601,12 @@
     const d = b.dataset;
     if (d.a === 'prev') { wk = addDays(wk, -7); }
     else if (d.a === 'next') { if (iso(wk) < iso(todayMon)) wk = addDays(wk, 7); }
-    else if (d.day !== undefined) { sel = +d.day; skipOpen = false; menuOpen = -1; pickOpen = false; }
-    else if (d.menu !== undefined) { menuOpen = menuOpen === +d.menu ? -1 : +d.menu; }
+    else if (d.day !== undefined) { sel = +d.day; skipOpen = false; menuOpen = -1; pickOpen = false; armOpen = -1; }
+    else if (d.menu !== undefined) { menuOpen = menuOpen === +d.menu ? -1 : +d.menu; armOpen = -1; }
+    else if (d.arm !== undefined) { armOpen = armOpen === +d.arm ? -1 : +d.arm; menuOpen = -1; }
+    else if (d.ali) { const [i, id] = d.ali.split(':'), R = rec(wk, sel); R.ar = R.ar || {}; const cur = armIds(R, i).slice(), x = cur.indexOf(id); if (x >= 0) cur.splice(x, 1); else cur.push(id); R.ar[i] = cur; save(); }
+    else if (d.armsug !== undefined) { const R = rec(wk, sel); if (R.ar) delete R.ar[d.armsug]; save(); }
+    else if (d.armok !== undefined) { const R = rec(wk, sel), i = d.armok; R.f = R.f || {}; R.f[i] = true; R.ar = R.ar || {}; R.ar[i] = armIds(R, i).slice(); if (R.mo) delete R.mo[i]; save(); }
     else if (d.op) { const [i, j] = d.op.split(':').map(Number), R = rec(wk, sel); R.mo = R.mo || {}; R.f = R.f || {}; if (R.mo[i] === j) { delete R.mo[i]; } else { R.mo[i] = j; R.f[i] = true; } save(); }
     else if (d.meal !== undefined) { const R = rec(wk, sel); R.f = R.f || {}; if (R.f[d.meal]) { delete R.f[d.meal]; if (R.mo) delete R.mo[d.meal]; } else R.f[d.meal] = true; save(); }
     else if (d.a === 'pick') { pickOpen = !pickOpen; }

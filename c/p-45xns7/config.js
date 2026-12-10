@@ -26,6 +26,13 @@ window.CLIENTE = {
   motivos: [['trabajo', '💼 Trabajo'], ['cansancio', '😴 Mucho cansancio'], ['dolor', '🩹 Me duele algo'], ['casa', '🏠 Pendientes de casa'], ['otro', '🤷 Otro']],
 
   comidas: ['🌅 Desayuno', '🍲 Comida', '🥤 Merienda', '🌙 Cena'],
+  // 🧮 Armar mi comida: metas de kcal y proteína por comida (mismo orden que "comidas"). refri = lo que hay en casa (ids de app/alimentos.js).
+  armar: {
+    metas: [400, 550, 250, 450],
+    prot: [30, 35, 15, 30],
+    sugerida: [['huevo', 'claras', 'tortilla', 'manzana'], ['pollo', 'arroz', 'frijol', 'brocoli'], ['yogur', 'mandarina'], ['atun', 'pan', 'mayonesa', 'lechuga', 'pepino']],
+    refri: ['huevo', 'claras', 'pollo', 'res', 'tilapia', 'salmon', 'atun', 'proteina', 'yogur', 'barrita', 'tortilla', 'pan', 'arroz', 'frijol', 'papa', 'pasta', 'pastasem', 'avena', 'galletas', 'yoplait', 'platano', 'manzana', 'mandarina', 'leche', 'brocoli', 'zanahoria', 'lechuga', 'pepino', 'cacahuate', 'mayonesa', 'queso']
+  },
   menu: {
     0: ['2 huevos + ½ taza de claras · 1 tortilla · 1 fruta',
         'Avena: ½ taza medidora (cruda) con 1 vaso de leche light + 1 scoop de proteína',

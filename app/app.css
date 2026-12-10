@@ -199,3 +199,20 @@ nav.tabs button { font-size:11px; }
 .litbtns { display:flex; flex-wrap:wrap; gap:6px; }
 .litbtns button { flex:1 1 45%; border:2px solid #cfe2f7; background:#f3f8fe; border-radius:12px; padding:10px 6px; font:inherit; font-size:13px; font-weight:600; color:#2f6fb5; }
 .litbtns button.minus { flex-basis:100%; background:#fff; color:var(--muted); border-color:var(--line); font-weight:500; }
+.arm { background:var(--soft); border-radius:12px; padding:10px; margin:2px 0 6px; font-size:13.5px; }
+.armtot { margin-bottom:6px; }
+.armtot .bar { margin-top:5px; }
+.armres { margin:6px 0; padding-left:4px; list-style:none; }
+.armres li { padding:3px 0; border-bottom:1px dashed #ddd; }
+.armres li.no { color:#999; }
+.armres small { color:#888; }
+.armg { margin-top:8px; }
+.armg .chips { display:flex; flex-wrap:wrap; gap:5px; margin-top:4px; }
+.armg .chips button { font-size:12.5px; padding:6px 9px; border-radius:16px; background:#fff; border:1px solid #ddd; }
+.armg .chips button.on { background:var(--brand); color:#fff; border-color:var(--brand); }
+.armbtns { display:flex; gap:6px; margin-top:10px; }
+.armbtns button { flex:1; padding:9px; border-radius:10px; }
+.armbtns .okb { background:#27ae60; color:#fff; }
+.kcalday { margin:8px 0; font-size:14px; }
+.kcalday .bar { margin-top:4px; }
+.arm .bar, .kcalday .bar { background:#e6e9ee; }
