@@ -190,15 +190,15 @@ window.CLIENTE = {
       { id: 'laterales', d: '⭐ 2 al fallo · 10–15', casa: 'laterales_casa', dc: '⭐ 2 al fallo · 12–20' },
       { id: 'face_pull', d: '1–2 al fallo · 12–15', casa: 'ytw_piso', dc: '1–2 series · 8 de cada letra' },
       { id: 'curl_martillo', d: '1 al fallo · 8–12', casa: 'curl_mochila', dc: '1 al fallo · 10–15, agarre neutro' },
-      { id: 'triceps', k: 'triceps_v', n: 'Tríceps en polea con barra en V', d: '1 al fallo · 8–12', casa: 'triceps_casa', dc: '1 al fallo · 10–15' },
+      { id: 'triceps_polea_cabeza', k: 'triceps_v', d: '1 al fallo · 8–12', tip: 'Sobre la cabeza crece más el tríceps que el jalón normal (Maeo 2023): estira la cabeza larga.', casa: 'triceps_casa', dc: '1 al fallo · 10–15' },
       { id: 'jalon', k: 'jalon_fst', vg: 'pullover', eq: 'polea', n: '🔥 Finisher FST: jalón con brazos rectos en polea (dorsal ancho)', d: '3 series × 10–15 · 40 seg de descanso · a 1–2 reps del fallo', descanso: 40, casa: 'pullover_mochila', dc: '3 series × 12–15 con mochila · 40 seg', tip: 'Mismo peso las 3 series. Toma agua y aprieta el músculo 5 seg en cada descanso.' },
       { id: 'estirar', d: '5–10 min: 2 × 30 seg por músculo trabajado' }
     ]},
     { titulo: 'VIERNES · Pierna B: femoral y glúteo 🍑', color: '#ffeedd', items: [
       { id: 'bici', n: 'Calentamiento en bici', d: '5 min suave', casa: 'marchar', dc: '5 min marchando en tu lugar' },
       { id: 'calentar_pierna', d: '3 min' },
-      { id: 'curl_femoral', n: 'Curl femoral acostado', d: '⭐ 1 aprox. + 2 al fallo · 8–12', casa: 'femoral_toalla', dc: '⭐ 2 al fallo · 10–15' },
-      { id: 'femoral_sentado', k: 'femoral_sentado_b', d: '1 al fallo · 8–12 (femoral estirado)', casa: 'rumano_una', dc: '1 serie a 1 rep del fallo · 8–12 por pierna' },
+      { id: 'femoral_sentado', k: 'femoral_sentado_b', d: '⭐ 1 aprox. + 2 al fallo · 8–12', casa: 'femoral_toalla', dc: '⭐ 2 al fallo · 10–15', tip: 'Sentado crece más el femoral que acostado (Maeo 2021), por eso va primero y con 2 series.' },
+      { id: 'curl_femoral', n: 'Curl femoral acostado', d: '1 al fallo · 8–12', casa: 'rumano_una', dc: '1 serie a 1 rep del fallo · 8–12 por pierna' },
       { id: 'hip_thrust', d: '⭐ 1 aprox. + 2 al fallo · 8–12', casa: 'hip_thrust_sofa', dc: '⭐ 2 al fallo · 10–20' },
       { id: 'prensa', k: 'prensa_alta', n: 'Prensa con pies altos', d: '1 al fallo · 10–12', casa: 'bulgara', dc: '1 al fallo · 10–15 por pierna' },
       { id: 'sentadilla_sumo', k: 'aductores', d: '1 al fallo · 10–15', casa: 'aductor_lado', dc: '1 al fallo · 15–20', tip: 'Tu gym no tiene máquina de aductores: esta trabaja la parte interna del muslo. Con 🔁 puedes cambiar a plancha Copenhague o polea.' },

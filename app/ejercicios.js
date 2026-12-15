@@ -106,6 +106,7 @@ window.EJERCICIOS = {
   add('curl_polea', 'Curl de bíceps en polea', 'polea', 'curl', 'Codos quietos; baja hasta estirar el brazo.');
   add('curl_mancuerna', 'Curl con mancuernas (inclinado o de pie)', 'mancuerna', 'curl', 'Inclinado en banca estira más el bíceps.');
   add('martillo_polea', 'Curl martillo en polea con cuerda', 'polea', 'curl_martillo', 'Palmas viéndose; codos pegados.');
+  add('triceps_polea_cabeza', 'Tríceps sobre la cabeza en polea con cuerda', 'polea', 'triceps', 'De espaldas a la polea; codos junto a las orejas, estira los brazos al frente y arriba.');
   add('triceps_mancuerna', 'Extensión de tríceps sobre la cabeza con mancuerna', 'mancuerna', 'triceps', 'Codos apuntando arriba; baja la mancuerna detrás de la cabeza.');
   add('sissy', 'Sentadilla sissy (detenido de algo)', 'casa', 'ext_cuadriceps', 'Rodillas al frente y cadera estirada; baja poco al inicio.', false);
   add('sentadilla_goblet', 'Sentadilla goblet con mancuerna', 'mancuerna', 'hack', 'Mancuerna pegada al pecho; baja profundo con la espalda recta.');
@@ -136,7 +137,8 @@ window.EJERCICIOS = {
     laterales: ['laterales', 'laterales_mancuerna', 'laterales_maquina', 'laterales_casa'],
     curl: ['curl', 'curl_polea', 'curl_mancuerna', 'curl_mochila'],
     martillo: ['curl_martillo', 'martillo_polea', 'curl_mochila'],
-    triceps: ['triceps', 'triceps_mancuerna', 'triceps_casa'],
+    triceps: ['triceps', 'triceps_polea_cabeza', 'triceps_mancuerna', 'triceps_casa'],
+    triceps_cabeza: ['triceps_polea_cabeza', 'triceps', 'triceps_mancuerna', 'triceps_casa'],
     cuadriceps: ['ext_cuadriceps', 'sissy', 'sentadilla_lenta'],
     prensa: ['prensa', 'hack', 'sentadilla_goblet', 'bulgara'],
     hack: ['hack', 'prensa', 'sentadilla_goblet', 'sentadilla_lenta'],
