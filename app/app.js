@@ -80,9 +80,11 @@
     if (!g || !VARS[g]) return null;
     return [it.id].concat(VARS[g].filter(x => x !== it.id && EJ[x]));
   }
+  const F2on = () => !!C.fase2 && (mem.fase === 2 || (mem.fase !== 1 && !!mem.deload));
   function item(i, j) {
     const it = C.dias[i].items[j], base = EJ[it.id] || {}, key = keyOf(it, j);
     let e = base, d = it.d, tag = '', n = it.n || base.n, tip = it.tip || base.tip, sid = it.id, vid = '';
+    if (mode !== 'casa' && F2on() && C.fase2.d && C.fase2.d[key]) d = C.fase2.d[key];
     const VL = varList(it), pick = mem.vr && mem.vr[key];
     if (mode !== 'casa' && VL && pick && pick !== it.id && VL.includes(pick)) {
       const pre = ((it.n || '').match(/^(Sin descanso: |🔥 Finisher FST: )/) || [''])[0];
@@ -351,7 +353,7 @@
         ${TRAIN.map(x => `<button data-pick="${x}" class="${r.di === x && !r.dif ? 'on' : ''}">${cleanT(C.dias[x].titulo)}</button>`).join('')}
         <button data-pick="${REST}" class="${r.di === REST && !r.dif ? 'on' : ''}">😴 Descanso</button><button data-pick="auto">🔄 Que se acomode solo</button></div></div>`;
     }
-    if (C.descarga && isT && weeksSince() >= C.descarga) h += `<div class="panel deload"><h3>🪫 Te toca semana de descarga</h3><p class="hint">Llevas ${weeksSince()} semanas entrenando fuerte. Esta semana usa la <b>mitad del peso</b> y <b>no llegues al fallo</b>. Tu cuerpo se recupera y después rindes más.</p><div class="btns"><button data-a="deload">✅ Ya hice mi descarga</button></div></div>`;
+    if (C.descarga && isT && weeksSince() >= C.descarga) h += `<div class="panel deload"><h3>🪫 Te toca semana de descarga</h3><p class="hint">Llevas ${weeksSince()} semanas entrenando fuerte. Esta semana usa la <b>mitad del peso</b> y <b>no llegues al fallo</b>. Tu cuerpo se recupera y después rindes más.${C.fase2 && !F2on() ? " Al marcarla empieza la <b>fase 2</b> 🚀 (+1 serie en los principales)." : ""}</p><div class="btns"><button data-a="deload">✅ Ya hice mi descarga</button></div></div>`;
     if (r.skip) {
       h += `<div class="panel skip"><h3>⏸️ Hoy no pude entrenar</h3>
         <p class="hint">Motivo: <b>${motivo(r.skip)}</b>. Está bien descansar cuando lo necesitas, y avisar es de personas responsables. 💚 Si puedes, haz 5 minutos de estiramiento.</p>
@@ -560,6 +562,7 @@
       const name = (vv && EJ[vv] ? EJ[vv].n : (NAME[base] || (EJ[base] || {}).n || base)) + (id.endsWith('~u') ? ' (un lado)' : '');
       out += `<div class="str"><span>${name}<br><small style="color:var(--muted)">Inicio ${first} · Ahora ${last} ${U}${lx.r ? ' × ' + lx.r : ''} · Récord ${max} ${U}</small></span>${SER ? spark(v) : ''}<span class="${diff > 0 ? 'up' : ''}">${diff > 0 ? '▲ +' + diff : diff < 0 ? diff : '='}</span></div>`;
     });
+    if (C.fase2) out += `<p class="hint" style="margin:8px 0 0">${F2on() ? `🚀 <b>${C.fase2.nombre || 'Fase 2'}</b> activa. <button class="tbtn" data-fase="1">Regresar a fase 1</button>` : `🚀 La <b>fase 2</b> (+1 serie en los principales) empieza sola cuando marques tu descarga. <button class="tbtn" data-fase="2">Empezar ya</button>`}</p>`;
     if (C.descarga) { const n = Math.max(0, C.descarga - weeksSince()); out += `<p class="hint" style="margin:8px 0 0">🪫 ${n ? 'Próxima semana de descarga en <b>' + n + '</b> semana' + (n > 1 ? 's' : '') : 'Esta semana te toca <b>descarga</b>: mitad de peso y sin fallo.'}</p>`; }
     out += `</div><div class="panel"><h3>🧠 ¿Cuándo subo de peso?</h3><p style="font-size:13px;margin:0">${C.fuerzaTexto || 'Si terminas tus series y te sobran <b>más de 3 repeticiones</b> dos entrenos seguidos, sube <b>un poquito</b> con ayuda de tu instructor. Si no puedes terminar con buena técnica, baja el peso. Nunca al fallo.'}</p></div>`;
     if (C.pesoCorporal) out += viewPesoCorporal();
@@ -630,6 +633,7 @@
     else if (d.a === 'pick') { pickOpen = !pickOpen; }
     else if (d.pick !== undefined) { const R = rec(wk, sel); if (d.pick === 'auto') { delete R.di; delete R.dif; } else { R.di = +d.pick; delete R.dif; } pickOpen = false; save(); }
     else if (d.a === 'deload') { mem.deload = iso(today); save(); }
+    else if (d.fase) { mem.fase = +d.fase; save(); }
     else if (d.addset) { const [K, n] = d.addset.split('|'), R = rec(wk, sel), wd = K.endsWith('~u') ? 4 : 2; R.ps = R.ps || {};
       const arr = R.ps[K] || (R.ps[K] = R.p[K] !== undefined ? [[R.p[K], (R.q || {})[K] || '']] : []); while (arr.length < +n) arr.push(Array(wd).fill('')); arr.push(Array(wd).fill('')); save(); }
     else if (d.uni) { mem.uni = mem.uni || {}; if (mem.uni[d.uni]) delete mem.uni[d.uni]; else mem.uni[d.uni] = true; save(); }

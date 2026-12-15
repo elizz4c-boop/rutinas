@@ -31,6 +31,22 @@ window.CLIENTE = {
   // Báscula: carnes, arroz, papa y pasta se pesan YA COCIDOS. Taza = taza medidora de 240 ml.
   // Cada opción de una misma comida da casi las mismas calorías: el día suma ~3,100–3,350 kcal con la combinación que elijas.
   medidas: '⚖️ <b>Cómo medir:</b> carnes, arroz, papa y pasta se pesan <b>ya cocidos</b>. Avena, en crudo. Taza = <b>taza medidora de 240 ml</b>. Vaso de leche = 240 ml. Cda = cucharada sopera. Rebanada de pan integral ≈ 35 g. Huevo grande ≈ 50 g.<br>🎯 <b>Meta de volumen: unas 3,200 kcal al día.</b> Escoge la opción que quieras de cada comida: todas suman casi lo mismo.',
+  // 🚀 Fase 2 (más volumen, Pelland 2025): empieza sola cuando marcas "Ya hice mi descarga". Pasa de ~4–9 a ~8–12 series por músculo por semana.
+  fase2: {
+    nombre: 'Fase 2: +1 serie en los principales',
+    d: {
+      pec_deck: '1 aprox. + 2 al fallo · 8–12 → (2 rondas con el press)', press_pecho: '2 al fallo · 6–10',
+      jalon: '⭐ 1 aprox. + 3 al fallo · 6–10', remo: '2 al fallo · 6–10', laterales: '⭐ 3 al fallo · 10–15',
+      curl: '2 al fallo · 8–12', triceps: '2 al fallo · 8–12',
+      ext_cuadriceps: '1 aprox. + 2 al fallo · 10–15 → (2 rondas con la prensa)', prensa: '2 al fallo · 8–12',
+      hack: '⭐ 1–2 aprox. + 3 al fallo · 8–12', femoral_sentado: '2 al fallo · 8–12', rumano: '2 series a 1 rep del fallo · 8–10',
+      pantorrilla_sentado: '⭐ 3 al fallo · 10–15',
+      pullover: '1 aprox. + 2 al fallo · 8–12 → (2 rondas con el jalón cerrado)', jalon_cerrado: '2 al fallo · 6–10',
+      press_pecho_b: '⭐ 1 aprox. + 3 al fallo · 6–10', press_hombro: '2 series a 1 rep del fallo · 8–10',
+      curl_martillo: '2 al fallo · 8–12', triceps_v: '2 al fallo · 8–12',
+      curl_femoral: '2 al fallo · 8–12', hip_thrust: '⭐ 1 aprox. + 3 al fallo · 8–12', prensa_alta: '2 al fallo · 10–12', aductores: '2 al fallo · 10–15'
+    }
+  },
   // 🧮 Armar mi comida: metas de kcal y proteína por comida (mismo orden que "comidas"). refri = lo que hay en casa (ids de app/alimentos.js).
   armar: {
     metas: [690, 430, 650, 410, 600, 430],
@@ -134,7 +150,8 @@ window.CLIENTE = {
     ['⚖️ kg · lb', 'Cambia la unidad de ese ejercicio. Las comparaciones se convierten solas.'],
     ['🏠 Sin máquinas', 'Arriba de la página: cambia la rutina a ejercicios para casa con tu peso, una mochila con libros o garrafones.'],
     ['⏱️ Descanso automático', 'Al anotar las reps de una serie se abre el cronómetro de descanso.'],
-    ['🪫 Semana de descarga', 'Cada 7 semanas, una semana con la mitad del peso y sin fallo para recuperarte. La app te avisa.']
+    ['🪫 Semana de descarga', 'Cada 7 semanas, una semana con la mitad del peso y sin fallo para recuperarte. La app te avisa.'],
+    ['🚀 Fase 2', 'Después de tu primera descarga, los ejercicios principales suben 1 serie (de 1 a 2, o de 2 a 3). Más series = más músculo (Pelland 2025). El entreno dura unos 15–20 min más.']
   ],
   precauciones: [
     'Exhala al empujar; nunca aguantes la respiración en la serie al fallo.',
