@@ -121,6 +121,15 @@ window.EJERCICIOS = {
   add('sentadilla_sumo', 'Sentadilla sumo con mancuerna (aductores)', 'mancuerna', 'hack', 'Pies muy abiertos y puntas afuera; baja profundo, siente la parte interna del muslo.');
   add('copenhague', 'Plancha Copenhague (aductores)', 'casa', 'plancha', 'De lado, la pierna de arriba sobre una banca; sube la cadera. Empieza con la rodilla apoyada.', false);
   add('aductor_polea', 'Aductor en polea con tobillera', 'polea', 'aductores', 'De lado a la polea; cruza la pierna hacia adentro, lento.');
+  add('patada_polea', 'Patada de glúteo en polea', 'polea', null, 'Tobillera en la polea baja; lleva la pierna atrás apretando el glúteo, sin arquear la espalda.');
+  add('patada_cuadrupedia', 'Patada de glúteo en cuatro puntos', 'casa', null, 'En cuatro puntos; sube la pierna doblada hacia el techo y aprieta 1 seg.', false);
+  add('pallof', 'Press Pallof en polea (abdomen y cintura)', 'polea', 'face_pull', 'De lado a la polea; empuja las manos al frente y no dejes que te gire.');
+  add('plancha_lateral', 'Plancha lateral', 'casa', 'plancha', 'Codo bajo el hombro y cuerpo recto. Si cuesta, apoya las rodillas.', false);
+  add('abduccion_liga', 'Abducción sentada con liga', 'casa', 'abductores', 'Liga arriba de las rodillas; abre las rodillas contra la liga, lento.', false);
+  add('abductor_polea', 'Abductor en polea con tobillera', 'polea', 'abductores', 'De lado a la polea; lleva la pierna de afuera hacia el lado, sin inclinar el tronco.');
+  add('calentar_gluteo', 'Movilidad: balanceos de pierna, 10 puentes y 10 aperturas con liga (sin sentadillas)', 'casa', null, 'Sin dolor: solo para preparar cadera, rodilla y glúteo.', false);
+  E.patada_polea.emo = '🍑'; E.patada_cuadrupedia.emo = '🍑'; E.pallof.emo = '🧍'; E.calentar_gluteo.emo = '🦵';
+  E.plancha_lateral.dd = '2 × 20–30 seg por lado'; E.abduccion_liga.dd = '2–3 series · 15–20'; E.patada_cuadrupedia.dd = '2 series · 15 por pierna';
   E.copenhague.dd = '1–2 series · 15–30 seg por lado'; E.sissy.dd = '1 al fallo · 8–15'; E.face_pull_liga.dd = '1–2 series · 15–20';
   const EQ = { pec_deck: 'maquina', press_pecho: 'maquina', press_inclinado: 'mancuerna', jalon: 'maquina', remo: 'maquina', remo_mancuerna: 'mancuerna',
     laterales: 'polea', curl: 'maquina', curl_martillo: 'mancuerna', triceps: 'polea', ext_cuadriceps: 'maquina', prensa: 'maquina', hack: 'maquina',
@@ -151,7 +160,10 @@ window.EJERCICIOS = {
     pullover: ['pullover', 'pullover_polea', 'pullover_mancuerna', 'pullover_mochila'],
     press_hombro: ['press_hombro', 'press_hombro_mancuerna', 'press_casa'],
     face_pull: ['face_pull', 'face_pull_liga', 'ytw_piso'],
-    hip_thrust: ['hip_thrust', 'hip_thrust_barra', 'hip_thrust_sofa'],
+    hip_thrust: ['hip_thrust', 'hip_thrust_barra', 'puente', 'hip_thrust_sofa'],
+    abductores: ['abductores', 'abductor_polea', 'abduccion_liga', 'pierna_lado'],
+    patada: ['patada_polea', 'patada_cuadrupedia'],
+    pallof: ['pallof', 'plancha_lateral', 'bicho_muerto'],
     aductores: ['sentadilla_sumo', 'copenhague', 'aductor_polea', 'aductores', 'aductor_lado']
   };
   window.VAR_DE = {};

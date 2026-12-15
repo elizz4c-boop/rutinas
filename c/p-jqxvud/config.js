@@ -11,8 +11,8 @@ window.CLIENTE = {
   rotativa: true,             // si no entrenas un día, el entreno se recorre solo
   ciclo: { descanso: 1 },     // Heavy Duty: Torso A → Pierna A → Torso B → Pierna B, con 1 día de descanso mínimo entre entrenos
   heavyDuty: true,            // si te estancas, la app te pide más descanso (no más series)
-  tabComida: true,
-  variantes: true,           // 🔁 cambiar máquina en cada ejercicio            // la comida y los hábitos en su propia pestaña
+  tabComida: true,            // la comida y los hábitos en su propia pestaña
+  variantes: true,            // 🔁 cambiar máquina en cada ejercicio
   series: true,               // peso × reps por serie, un lado a la vez, kg o lb por ejercicio
   autoDescanso: true,         // al anotar reps se abre el descanso
   descarga: 7,                // semana de descarga cada 7 semanas

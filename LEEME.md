@@ -37,6 +37,7 @@ rutinas/
 - `armar`: botón 🧮 en cada comida para armarla con lo del refri. `metas` = kcal por comida, `prot` = gramos de proteína por comida, `sugerida` = combinación recomendada por comida, `refri` = ids de `app/alimentos.js` que hay en casa. La app calcula las cantidades para llegar a las calorías (si cambias tortillas por pan, ajusta las rebanadas). Hay que cargar `app/alimentos.js` en el index.
 - `variantes: true`: botón 🔁 "Cambiar máquina" en cada ejercicio con pesas (máquina, polea, mancuerna, barra o sin máquina). Los grupos están en `VARIANTES` de `app/ejercicios.js`; en la rutina, `vg` fuerza el grupo y `eq` la etiqueta. Cada variante guarda sus propios pesos.
 - `fase2`: `{ nombre, d: { key: "dosis nueva" } }`. Empieza sola cuando la persona marca su descarga; en Mi fuerza se puede activar o regresar a fase 1.
+- `soloRutina: true`: la página muestra solo la rutina (sin comidas, agua ni hábitos). `ayuda: [[título, texto]]`: panel "❓ Cómo usar mi app" en Hoy.
 - `menu`: opciones de cada comida, por número (0 = la primera comida). Si está vacío, solo salen las casillas.
 - `motivos`: motivos del botón "Hoy no puedo entrenar". Ejemplo: `[['trabajo','💼 Trabajo'], ['otro','🤷 Otro']]`.
 - `habitos`: casillas diarias extra, como `[['creatina','💊 Creatina 5 g'], ['sueno','😴 Dormí 7–9 h']]`.

@@ -229,8 +229,10 @@
 
   // ---------- círculo de metas ----------
   // Cada día suma: ejercicios hechos, comidas marcadas, vasos de agua (hasta la meta) y hábitos.
+  const SOLO = !!C.soloRutina;   // página solo con rutina: sin comidas, agua ni hábitos
   function dayParts(w, i) {
     const r = peek(w, i) || { c: {}, w: 0 };
+    if (SOLO) return [{ k: '💪 Entreno', c: BRAND, d: doneCount(r, DI(w, i)), t: C.dias[DI(w, i)].items.length }];
     const P = [
       { k: '💪 Entreno', c: BRAND, d: doneCount(r, DI(w, i)), t: C.dias[DI(w, i)].items.length },
       { k: '🍽️ Comidas', c: '#f2994a', d: mealsCount(r), t: COMIDAS.length },
@@ -297,7 +299,7 @@
       ['🗣️', 'Avisé cuando no pude', warned],
       ['🌊', '30 días con agua', hydDays >= 30],
       ['👑', '12 semanas seguidas', st >= 12]
-    ];
+    ].filter(m => !SOLO || !['💧', '🍎', '🌊'].includes(m[0]));
   }
 
   // ---------- vistas ----------
@@ -342,6 +344,7 @@
     let h = weekNav() + '<div class="cal">';
     for (let i = 0; i < 7; i++) h += `<button data-day="${i}" class="${i === sel ? 'sel' : ''}"><span class="d">${DN[i]}</span><span class="n">${addDays(wk, i).getDate()}</span><span class="s">${status(wk, i)}</span></button>`;
     h += `</div><div class="legend"><span>✅ completo</span><span>🟡 a medias</span><span>⏸️ avisé que no pude</span><span>❌ no lo hice</span><span>⬜ pendiente</span></div>
+      ${C.ayuda ? `<details class="panel glos ayuda"><summary>❓ Cómo usar mi app</summary>${C.ayuda.map(([t, x]) => `<p><b>${t}</b><br>${x}</p>`).join('')}</details>` : ''}
       ${C.modoCasa === false ? '' : `<div class="seg"><button data-mode="gym" class="${mode === 'gym' ? 'on' : ''}">🏋️ En el gym</button><button data-mode="casa" class="${mode === 'casa' ? 'on' : ''}">🏠 Sin máquinas</button></div>`}
       <div class="dayhead hasring" style="background:${D.color}"><div class="mini" title="Metas del día">${(() => { const P = dayParts(wk, sel); return ring([{ c: BRAND, d: P.reduce((a, p) => a + ratio(p), 0), t: P.length }], 66, 7, pct(P) + '%'); })()}</div><h2>${titleOf(di)}</h2>
       <p>${DNL[sel]} ${fecha(addDays(wk, sel))} · ${done} de ${total} hechos ${done === total ? '🎉' : ''}</p>
@@ -382,7 +385,7 @@
     });
     if (C.glosario && isT) h += `<details class="panel glos"><summary>📖 ¿Qué significa aprox., al fallo, ⭐ y →?</summary>${C.glosario.map(([t, x]) => `<p><b>${t}</b>: ${x}</p>`).join('')}</details>`;
     if (ROT) h += weekPlan();
-    if (!C.tabComida) h += nutricion(r);
+    if (!C.tabComida && !SOLO) h += nutricion(r);
     h += `<div class="panel"><h3>🩹 ¿Te dolió algo este día?</h3><div class="pick bad">
         ${[['no', '😊 No'], ['poco', '😐 Poquito'], ['si', '😣 Sí']].map(([v, t]) => `<button data-pain="${v}" data-v="${v}" class="${r.k === v ? 'on' : ''}">${t}</button>`).join('')}
       </div></div>`;
@@ -474,9 +477,9 @@
     for (let i = 0; i < 7; i++) {
       const r = peek(wk, i), pain = r && r.k ? (r.k === 'no' ? '' : r.k === 'poco' ? ' · dolor: poquito' : ' · dolor: sí') : '';
       const di = DI(wk, i), ent = r && r.skip && doneCount(r, di) < C.dias[di].items.length ? `no pudo (${motivo(r.skip).replace(/^\S+\s/, '').toLowerCase()})` : `${doneCount(r, di)}/${C.dias[di].items.length}`;
-      t += `${status(wk, i)} ${DNL[i]}${ROT ? ' (' + cleanT(C.dias[di].titulo) + ')' : ''}: ${ent} · 🍽️${mealsCount(r)}/${COMIDAS.length} · 💧${LIT ? +waterOf(r).toFixed(2) + ' L' : (r ? r.w : 0) + ' vasos'}${pain}\n`;
+      t += `${status(wk, i)} ${DNL[i]}${ROT ? ' (' + cleanT(C.dias[di].titulo) + ')' : ''}: ${ent}${SOLO ? '' : ` · 🍽️${mealsCount(r)}/${COMIDAS.length} · 💧${LIT ? +waterOf(r).toFixed(2) + ' L' : (r ? r.w : 0) + ' vasos'}`}${pain}\n`;
     }
-    t += `\nDías completos: ${s.full} (meta ${META}) · Comidas completas: ${s.meals}/7 días · Racha: ${streak()} semanas`;
+    t += `\nDías completos: ${s.full} (meta ${META})${SOLO ? '' : ` · Comidas completas: ${s.meals}/7 días`} · Racha: ${streak()} semanas`;
     t += `\n🎯 Metas de la semana: ${pct(sumParts(weekDays(wk)))}%`;
     if (C.pesoCorporal) { const a = bwAvg(wk); if (a) t += ` · ⚖️ Promedio: ${a} ${UNIC}`; }
     const lab = { 1: '😴', 2: '😐', 3: '🙂', 4: '😄' };
@@ -496,8 +499,8 @@
         <div class="periods"><div><b>${pct(PW)}%</b>esta semana</div><div><b>${pct(PM)}%</b>este mes</div><div><b>${pct(PT)}%</b>desde que empecé</div></div>
         <p class="hint" style="margin:8px 0 0">Cada casilla que marcas llena tu círculo. Cuenta solo los días que ya pasaron.</p></div>
       <div class="panel"><h3>📊 Mi semana</h3><div class="stats">
-        <div><b>${s.full}/${META}</b>días completos</div><div><b>${s.meals}/7</b>días con ${COMIDAS.length} comidas</div>
-        <div><b>${s.hyd}/7</b>días con agua</div><div><b>${streak()}</b>semanas seguidas</div>
+        <div><b>${s.full}/${META}</b>días completos</div>${SOLO ? `<div><b>${Object.keys(weights()).length}</b>ejercicios con peso</div>` : `<div><b>${s.meals}/7</b>días con ${COMIDAS.length} comidas</div>
+        <div><b>${s.hyd}/7</b>días con agua</div>`}<div><b>${streak()}</b>semanas seguidas</div>
       </div></div>
       <div class="panel"><h3>📝 ¿Cómo me fue esta semana?</h3>
         ${pick('e', '⚡ Mi energía')}${pick('s', '😴 Cómo dormí')}${pick('a', '😊 Mi ánimo')}
