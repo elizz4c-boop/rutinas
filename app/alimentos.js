@@ -38,6 +38,8 @@ window.ALIM = {
   pepino:    { n: 'Pepino', e: '🥒', g: 'verdura', k: 15, p: 0.7, c: 3.6, f: 0.1 },
   // 🥜 Grasas y extras (porción fija)
   cacahuate: { n: 'Crema de cacahuate', e: '🥜', g: 'grasa', k: 588, p: 25, c: 20, f: 50, u: ['cda', 'cdas', 16], fijo: 1 },
+  almendras: { n: 'Almendras (puñito = unas 23)', e: '🌰', g: 'grasa', k: 579, p: 21, c: 22, f: 50, u: ['puñito', 'puñitos', 28], fijo: 1 },
+  nueces:    { n: 'Nueces (puñito = unas 7 enteras)', e: '🌰', g: 'grasa', k: 654, p: 15, c: 14, f: 65, u: ['puñito', 'puñitos', 28], fijo: 1 },
   mayonesa:  { n: 'Mayonesa', e: '🫙', g: 'grasa', k: 680, p: 1, c: 0.6, f: 75, u: ['cda', 'cdas', 14], fijo: 1 },
   queso:     { n: 'Dedo de queso', e: '🧀', g: 'grasa', k: 286, p: 25, c: 3.6, f: 21, u: ['dedo de queso', 'dedos de queso', 28], fijo: 1 }
 };

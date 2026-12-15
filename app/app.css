@@ -216,3 +216,7 @@ nav.tabs button { font-size:11px; }
 .kcalday { margin:8px 0; font-size:14px; }
 .kcalday .bar { margin-top:4px; }
 .arm .bar, .kcalday .bar { background:#e6e9ee; }
+.vbtn { margin-top:6px; font-size:12.5px; padding:6px 10px; border-radius:14px; border:1px solid var(--line); background:var(--soft); }
+.vlist { display:flex; flex-direction:column; gap:5px; margin-top:6px; }
+.vlist button { text-align:left; font-size:13px; padding:8px 10px; border-radius:10px; border:1px solid var(--line); background:#fff; }
+.vlist button.on { background:var(--brand); color:#fff; border-color:var(--brand); }

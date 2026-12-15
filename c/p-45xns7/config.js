@@ -11,6 +11,7 @@ window.CLIENTE = {
   unidadCuerpo: 'kg',         // báscula
   reps: true,
   progresion: true,
+  variantes: true,           // 🔁 cambiar máquina en cada ejercicio
   explicar: true,             // "📖 Cómo se hace" en cada ejercicio
   guia: [
     ['1. Calentamiento (5 min)', 'Bici o elíptica suave, hasta sentirte caliente pero no cansada.'],

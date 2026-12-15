@@ -11,7 +11,8 @@ window.CLIENTE = {
   rotativa: true,             // si no entrenas un día, el entreno se recorre solo
   ciclo: { descanso: 1 },     // Heavy Duty: Torso A → Pierna A → Torso B → Pierna B, con 1 día de descanso mínimo entre entrenos
   heavyDuty: true,            // si te estancas, la app te pide más descanso (no más series)
-  tabComida: true,            // la comida y los hábitos en su propia pestaña
+  tabComida: true,
+  variantes: true,           // 🔁 cambiar máquina en cada ejercicio            // la comida y los hábitos en su propia pestaña
   series: true,               // peso × reps por serie, un lado a la vez, kg o lb por ejercicio
   autoDescanso: true,         // al anotar reps se abre el descanso
   descarga: 7,                // semana de descarga cada 7 semanas
@@ -36,7 +37,7 @@ window.CLIENTE = {
     prot: [35, 25, 35, 15, 30, 30],   // ~170 g al día = 2.1 g/kg (Morton 2018: más de 1.6–2.2 g/kg ya no suma músculo)
     sugerida: [['huevo', 'tortilla', 'platano', 'leche'], ['proteina', 'avena', 'platano', 'leche'], ['pollo', 'arroz', 'frijol', 'brocoli'],
                ['pan', 'cacahuate', 'platano'], ['tilapia', 'papa', 'arroz', 'brocoli'], ['salmon', 'arroz', 'lechuga', 'pepino']],
-    refri: ['huevo', 'claras', 'pollo', 'res', 'tilapia', 'salmon', 'atun', 'proteina', 'yogur', 'barrita', 'tortilla', 'pan', 'arroz', 'frijol', 'papa', 'pasta', 'pastasem', 'avena', 'galletas', 'yoplait', 'platano', 'manzana', 'mandarina', 'leche', 'brocoli', 'zanahoria', 'lechuga', 'pepino', 'cacahuate', 'mayonesa', 'queso']
+    refri: ['huevo', 'claras', 'pollo', 'res', 'tilapia', 'salmon', 'atun', 'proteina', 'yogur', 'barrita', 'tortilla', 'pan', 'arroz', 'frijol', 'papa', 'pasta', 'pastasem', 'avena', 'galletas', 'yoplait', 'platano', 'manzana', 'mandarina', 'leche', 'brocoli', 'zanahoria', 'lechuga', 'pepino', 'cacahuate', 'almendras', 'nueces', 'mayonesa', 'queso']
   },
   menu: {
     0: ['🍳 Huevos revueltos: 3 huevos + claras 100 g · 3 tortillas de maíz (90 g) · plátano 120 g · leche 240 ml  (~690 kcal · 45 g proteína)',
@@ -54,7 +55,8 @@ window.CLIENTE = {
     3: ['🥜 2 rebanadas de pan integral (70 g) + crema de cacahuate 24 g (1½ cda) + plátano 120 g  (~420 kcal · 16 g)',
         '🧀 Quesadilla: 3 tortillas (90 g) + queso 45 g · 1 mandarina  (~380 kcal · 16 g)',
         '🍫 Barrita de proteína (60 g, 20 g de proteína) + plátano 120 g + leche 240 ml  (~440 kcal · 29 g)',
-        '🥣 Avena rápida: avena 50 g + leche 240 ml + plátano 120 g  (~420 kcal · 16 g)'],
+        '🥣 Avena rápida: avena 50 g + leche 240 ml + plátano 120 g  (~420 kcal · 16 g)',
+        '🌰 Almendras o nueces 28 g (un puñito) + yogur griego alto en proteína 170 g + 1 manzana (180 g)  (~410 kcal · 25 g)'],
     4: ['🍗 Pollo 150 g · arroz 160 g (1 taza) · frijoles 90 g · verduras 100 g  (~620 kcal · 61 g)',
         '🥩 Carne de res 150 g · papa 250 g · verduras 100 g  (~580 kcal · 46 g)',
         '🍝 Pasta de la semana: 425 g  (~620 kcal · 32 g)',
@@ -78,6 +80,7 @@ window.CLIENTE = {
       { h: '3:30–5:00', t: '🎧 Manejo de regreso: audio de negocios', id: 'audio_negocio' },
       { h: '5:00–5:30', t: '🍲 Comida fuerte (antes de entrenar)' },
       { h: '5:30–6:45', t: '🎬 Edición o 📖 lectura', s: 'Mientras bajas la comida', id: 'edicion' },
+      { h: '6:30', t: '☕ Café antes del gym: 1 taza chica (unos 100 mg de cafeína)', s: 'Da energía en 30–60 min. No más de 1 taza: duermes a las 11 y la cafeína dura horas. Si notas que duermes peor, cámbialo a medio café o a descafeinado.' },
       { h: '6:55', t: '🚗 Al gym (4 min)' },
       { h: '7:00–8:30', t: '🏋️ Gym, si te toca (mira "Entreno")', s: 'Heavy Duty: un día entrenas y al siguiente descansas' },
       { h: '8:30', t: '☕ Café después de entrenar (descafeinado) + 💊 creatina 5 g', s: 'Descafeinado para no quitarte el sueño. Los días sin gym, la creatina va con la cena.' },
@@ -188,7 +191,7 @@ window.CLIENTE = {
       { id: 'face_pull', d: '1–2 al fallo · 12–15', casa: 'ytw_piso', dc: '1–2 series · 8 de cada letra' },
       { id: 'curl_martillo', d: '1 al fallo · 8–12', casa: 'curl_mochila', dc: '1 al fallo · 10–15, agarre neutro' },
       { id: 'triceps', k: 'triceps_v', n: 'Tríceps en polea con barra en V', d: '1 al fallo · 8–12', casa: 'triceps_casa', dc: '1 al fallo · 10–15' },
-      { id: 'jalon', k: 'jalon_fst', n: '🔥 Finisher FST: jalón con brazos rectos en polea (dorsal ancho)', d: '3 series × 10–15 · 40 seg de descanso · a 1–2 reps del fallo', descanso: 40, casa: 'pullover_mochila', dc: '3 series × 12–15 con mochila · 40 seg', tip: 'Mismo peso las 3 series. Toma agua y aprieta el músculo 5 seg en cada descanso.' },
+      { id: 'jalon', k: 'jalon_fst', vg: 'pullover', eq: 'polea', n: '🔥 Finisher FST: jalón con brazos rectos en polea (dorsal ancho)', d: '3 series × 10–15 · 40 seg de descanso · a 1–2 reps del fallo', descanso: 40, casa: 'pullover_mochila', dc: '3 series × 12–15 con mochila · 40 seg', tip: 'Mismo peso las 3 series. Toma agua y aprieta el músculo 5 seg en cada descanso.' },
       { id: 'estirar', d: '5–10 min: 2 × 30 seg por músculo trabajado' }
     ]},
     { titulo: 'VIERNES · Pierna B: femoral y glúteo 🍑', color: '#ffeedd', items: [
@@ -198,7 +201,7 @@ window.CLIENTE = {
       { id: 'femoral_sentado', k: 'femoral_sentado_b', d: '1 al fallo · 8–12 (femoral estirado)', casa: 'rumano_una', dc: '1 serie a 1 rep del fallo · 8–12 por pierna' },
       { id: 'hip_thrust', d: '⭐ 1 aprox. + 2 al fallo · 8–12', casa: 'hip_thrust_sofa', dc: '⭐ 2 al fallo · 10–20' },
       { id: 'prensa', k: 'prensa_alta', n: 'Prensa con pies altos', d: '1 al fallo · 10–12', casa: 'bulgara', dc: '1 al fallo · 10–15 por pierna' },
-      { id: 'aductores', d: '1 al fallo · 12–15', casa: 'aductor_lado', dc: '1 al fallo · 15–20' },
+      { id: 'sentadilla_sumo', k: 'aductores', d: '1 al fallo · 10–15', casa: 'aductor_lado', dc: '1 al fallo · 15–20', tip: 'Tu gym no tiene máquina de aductores: esta trabaja la parte interna del muslo. Con 🔁 puedes cambiar a plancha Copenhague o polea.' },
       { id: 'pantorrillas', n: 'Pantorrilla de pie en máquina', d: '⭐ 2 al fallo · 10–15', casa: 'pantorrilla_escalon', dc: '⭐ 2 al fallo · 12–20' },
       { id: 'plancha', d: '2 × 30–45 seg' },
       { id: 'pantorrillas', k: 'pantorrilla_fst', n: '🔥 Finisher FST: pantorrilla de pie, con pausa abajo', d: '3 series × 10–15 · 40 seg de descanso · a 1–2 reps del fallo', descanso: 40, casa: 'pantorrilla_escalon', dc: '3 series × 15–20 en escalón · 40 seg', tip: 'Mismo peso las 3 series. Toma agua y aprieta el músculo 5 seg en cada descanso.' },

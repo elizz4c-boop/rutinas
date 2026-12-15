@@ -43,7 +43,7 @@
   const today = new Date(), todayMon = monday(today), todayIdx = (today.getDay() + 6) % 7;
   if (!mem.start) { mem.start = iso(today); save(); }
 
-  let wk = todayMon, sel = todayIdx, tab = 'hoy', mode = C.modoCasa === false ? 'gym' : (mem.mode || 'gym'), skipOpen = false, menuOpen = -1, pickOpen = false, armOpen = -1;
+  let wk = todayMon, sel = todayIdx, tab = 'hoy', mode = C.modoCasa === false ? 'gym' : (mem.mode || 'gym'), skipOpen = false, menuOpen = -1, pickOpen = false, armOpen = -1, vOpen = '';
   const MENU = C.menu || {};
   const COMIDAS = C.comidas || ['🌅 Desayuno', '🍎 Colación', '🍲 Comida', '🥪 Snack antes del gym', '🌙 Cena'];
   const MOTIVOS = C.motivos || [['trabajo', '💼 Trabajo'], ['escuela', '📚 Escuela'], ['cansancio', '😴 Mucho cansancio'], ['dolor', '🩹 Me duele algo'], ['otro', '🤷 Otro']];
@@ -71,15 +71,31 @@
     return b;
   }
 
+  // Variantes por ejercicio (máquina, polea, mancuerna, casa): mem.vr[key] = id elegido
+  const VARS = C.variantes ? (window.VARIANTES || null) : null, EQT = window.EQUIPO || {};
+  const baseKey = K => String(K).replace(/~u$/, '').replace(/@.*$/, '');
+  function varList(it) {
+    if (!VARS || !(EJ[it.id] || {}).pesas) return null;
+    const g = it.vg || (window.VAR_DE || {})[it.id] || Object.keys(VARS).find(x => VARS[x].includes(it.id));
+    if (!g || !VARS[g]) return null;
+    return [it.id].concat(VARS[g].filter(x => x !== it.id && EJ[x]));
+  }
   function item(i, j) {
     const it = C.dias[i].items[j], base = EJ[it.id] || {}, key = keyOf(it, j);
-    let e = base, d = it.d, tag = '', n = it.n || base.n, tip = it.tip || base.tip, sid = it.id;
+    let e = base, d = it.d, tag = '', n = it.n || base.n, tip = it.tip || base.tip, sid = it.id, vid = '';
+    const VL = varList(it), pick = mem.vr && mem.vr[key];
+    if (mode !== 'casa' && VL && pick && pick !== it.id && VL.includes(pick)) {
+      const pre = ((it.n || '').match(/^(Sin descanso: |🔥 Finisher FST: )/) || [''])[0];
+      vid = pick; e = Object.assign({}, EJ[pick]); if (!e.img) e.img = base.img;
+      n = pre + e.n; tip = e.tip; sid = pick; tag = EQT[e.eq] || '';
+      if (e.eq === 'casa') d = e.dd || it.dc || it.d;
+    }
     if (mode === 'casa') {
       if (it.casa && EJ[it.casa]) { e = EJ[it.casa]; d = it.dc || e.dc || it.d; tag = '🏠 Sin máquina'; n = e.n; tip = e.tip; sid = it.casa; }
       else if (base.sub) { e = EJ[base.sub]; d = it.ds || it.d; tag = '🏠 Sin máquina'; n = it.n || e.n; tip = it.tip || e.tip; sid = base.sub; }
       else if (base.img) tag = '✔️ Igual en casa';
     }
-    return { key, n, d, img: e.img, emo: it.emo || e.emo, tip, pesas: !!e.pesas, tag, rest: it.descanso, como: C.explicar ? (window.COMO || {})[sid] : null, ns: nSeries(it, d), U: unitOf(key), ek: key + (mem.uni && mem.uni[key] ? '~u' : '') };
+    return { key, n, d, img: e.img, emo: it.emo || e.emo, tip, pesas: !!e.pesas, tag, rest: it.descanso, como: C.explicar ? (window.COMO || {})[sid] : null, ns: nSeries(it, d), U: unitOf(key), ek: key + (vid ? '@' + vid : '') + (mem.uni && mem.uni[key] ? '~u' : ''), VL, cur: vid || it.id };
   }
 
   // ---------- rutina que se acomoda sola (C.rotativa) ----------
@@ -91,7 +107,7 @@
   const hasVal = (r, k) => (r.p && r.p[k] !== undefined && r.p[k] !== '') || (r.ps && r.ps[k] && r.ps[k].some(s => s.some(x => x !== '' && x != null)));
   function didPesas(r, di) {
     if (!r) return false;
-    return C.dias[di].items.some((it, j) => { if (!(EJ[it.id] || {}).pesas) return false; const k = keyOf(it, j); return r.c[k] || hasVal(r, k) || hasVal(r, k + '~u'); });
+    return C.dias[di].items.some((it, j) => { if (!(EJ[it.id] || {}).pesas) return false; const k = keyOf(it, j); return r.c[k] || Object.keys(Object.assign({}, r.p, r.ps)).some(x => baseKey(x) === k && hasVal(r, x)); });
   }
   // Día por día desde el inicio: cada entreno entra a una cola; el día muestra el primer pendiente.
   function buildPlan() {
@@ -352,7 +368,7 @@
     D.items.forEach((_, j) => {
       const e = item(di, j), ok = !!r.c[e.key];
       h += `<div class="ex ${ok ? 'done' : ''}">${pic(e)}
-        <div class="body"><div class="txt"><div class="name">${e.n}</div><div class="dose">${e.d || ''}</div>${e.tip ? `<div class="tip">💡 ${e.tip}</div>` : ''}${e.como ? `<details class="como"><summary>📖 Cómo se hace</summary><ol>${e.como.p.map(x => `<li>${x}</li>`).join('')}</ol>${e.como.r ? `<p>⏱️ ${e.como.r}</p>` : ''}${e.como.e ? `<p>⚠️ <b>Error común:</b> ${e.como.e}</p>` : ''}</details>` : ''}</div>
+        <div class="body"><div class="txt"><div class="name">${e.n}</div><div class="dose">${e.d || ''}</div>${e.tip ? `<div class="tip">💡 ${e.tip}</div>` : ''}${e.como ? `<details class="como"><summary>📖 Cómo se hace</summary><ol>${e.como.p.map(x => `<li>${x}</li>`).join('')}</ol>${e.como.r ? `<p>⏱️ ${e.como.r}</p>` : ''}${e.como.e ? `<p>⚠️ <b>Error común:</b> ${e.como.e}</p>` : ''}</details>` : ''}${e.VL && mode === 'gym' ? `<button class="vbtn" data-vopen="${e.key}">🔁 Cambiar máquina${e.tag ? ' · ' + e.tag : ''}</button>${vOpen === e.key ? `<div class="vlist">${e.VL.map(id => `<button data-vr="${e.key}|${id}" class="${e.cur === id ? 'on' : ''}">${e.cur === id ? '✓ ' : ''}${EQT[(id === D.items[j].id && D.items[j].eq) || EJ[id].eq] || ''} · ${id === D.items[j].id && D.items[j].n ? D.items[j].n : EJ[id].n}</button>`).join('')}<p class="hint">Cada opción guarda sus propios pesos. Lo que escojas se queda para las siguientes veces.</p></div>` : ''}` : ''}</div>
         <button class="check" data-k="${e.key}" aria-label="Marcar hecho">${ok ? '✓' : ''}</button></div>`;
       if (e.pesas && mode === 'gym' && SER) h += setRows(e, r, dayIso);
       else if (e.pesas && mode === 'gym') {
@@ -539,9 +555,9 @@
     let out = `<div class="panel"><h3>📈 Mi fuerza</h3><p class="hint">Así se mide tu progreso: por lo que levantas, no por la báscula. Anota el peso en cada ejercicio cuando estés en el gym.</p>`;
     if (!ids.length) out += `<p style="font-size:13.5px">Todavía no hay pesos anotados. 💪 Cuando anotes el peso de un ejercicio, aquí verás cómo vas subiendo.</p>`;
     ids.forEach(id => {
-      const base = id.replace(/~u$/, ''), U = unitOf(base), v = h[id].map(x => fmt(conv(x.v, x.u, U))), lx = h[id][h[id].length - 1];
+      const base = baseKey(id), vv = (id.match(/@([^~]+)/) || [])[1], U = unitOf(base), v = h[id].map(x => fmt(conv(x.v, x.u, U))), lx = h[id][h[id].length - 1];
       const first = v[0], last = v[v.length - 1], max = Math.max(...v), diff = fmt(last - first);
-      const name = (NAME[base] || (EJ[base] || {}).n || base) + (id !== base ? ' (un lado)' : '');
+      const name = (vv && EJ[vv] ? EJ[vv].n : (NAME[base] || (EJ[base] || {}).n || base)) + (id.endsWith('~u') ? ' (un lado)' : '');
       out += `<div class="str"><span>${name}<br><small style="color:var(--muted)">Inicio ${first} · Ahora ${last} ${U}${lx.r ? ' × ' + lx.r : ''} · Récord ${max} ${U}</small></span>${SER ? spark(v) : ''}<span class="${diff > 0 ? 'up' : ''}">${diff > 0 ? '▲ +' + diff : diff < 0 ? diff : '='}</span></div>`;
     });
     if (C.descarga) { const n = Math.max(0, C.descarga - weeksSince()); out += `<p class="hint" style="margin:8px 0 0">🪫 ${n ? 'Próxima semana de descarga en <b>' + n + '</b> semana' + (n > 1 ? 's' : '') : 'Esta semana te toca <b>descarga</b>: mitad de peso y sin fallo.'}</p>`; }
@@ -603,6 +619,8 @@
     else if (d.a === 'next') { if (iso(wk) < iso(todayMon)) wk = addDays(wk, 7); }
     else if (d.day !== undefined) { sel = +d.day; skipOpen = false; menuOpen = -1; pickOpen = false; armOpen = -1; }
     else if (d.menu !== undefined) { menuOpen = menuOpen === +d.menu ? -1 : +d.menu; armOpen = -1; }
+    else if (d.vopen) { vOpen = vOpen === d.vopen ? '' : d.vopen; }
+    else if (d.vr) { const [k, id] = d.vr.split('|'), di = DI(wk, sel), it = C.dias[di].items.find((x, n) => keyOf(x, n) === k); mem.vr = mem.vr || {}; if (it && id === it.id) delete mem.vr[k]; else mem.vr[k] = id; vOpen = ''; save(); }
     else if (d.arm !== undefined) { armOpen = armOpen === +d.arm ? -1 : +d.arm; menuOpen = -1; }
     else if (d.ali) { const [i, id] = d.ali.split(':'), R = rec(wk, sel); R.ar = R.ar || {}; const cur = armIds(R, i).slice(), x = cur.indexOf(id); if (x >= 0) cur.splice(x, 1); else cur.push(id); R.ar[i] = cur; save(); }
     else if (d.armsug !== undefined) { const R = rec(wk, sel); if (R.ar) delete R.ar[d.armsug]; save(); }
@@ -647,7 +665,7 @@
   app.addEventListener('change', ev => {
     const t = ev.target;
     if (t.dataset.ps) {
-      const [K, s, o] = t.dataset.ps.split('|'), R = rec(wk, sel), base = K.replace(/~u$/, ''), wd = K.endsWith('~u') ? 4 : 2;
+      const [K, s, o] = t.dataset.ps.split('|'), R = rec(wk, sel), base = baseKey(K), wd = K.endsWith('~u') ? 4 : 2;
       freeze(R); R.ps = R.ps || {}; R.q = R.q || {}; R.un = R.un || {};
       const arr = R.ps[K] || (R.ps[K] = R.p[K] !== undefined ? [[R.p[K], R.q[K] || '']] : []);
       while (arr.length <= +s) arr.push(Array(wd).fill(''));
@@ -668,7 +686,7 @@
     if (t.hasAttribute('data-goal')) { const v = t.value.replace(',', '.').trim(); if (v) mem.goal = v; else delete mem.goal; save(); render(); }
     if (t.dataset.p) { const R = rec(wk, sel); freeze(R); const v = t.value.replace(',', '.').trim(); if (v) R.p[t.dataset.p] = v; else delete R.p[t.dataset.p]; save(); }
     if (C.progresion && (t.dataset.p || t.dataset.q || t.dataset.ps)) {
-      const k = (t.dataset.p || t.dataset.q || t.dataset.ps.split('|')[0]).replace(/~u$/, ''), di = DI(wk, sel);
+      const k = baseKey(t.dataset.p || t.dataset.q || t.dataset.ps.split('|')[0]), di = DI(wk, sel);
       const j = C.dias[di].items.findIndex((it, n) => keyOf(it, n) === k), box = app.querySelector(`[data-sug="${k}"]`);
       if (j >= 0 && box) box.innerHTML = sugerencia(item(di, j), iso(addDays(wk, sel)), peek(wk, sel) || {});
     }
