@@ -136,33 +136,65 @@ window.EJERCICIOS = {
     curl_femoral: 'maquina', femoral_sentado: 'maquina', rumano: 'mancuerna', pantorrillas: 'maquina', pantorrilla_sentado: 'maquina', crunch_polea: 'polea',
     pullover: 'maquina', press_hombro: 'maquina', face_pull: 'polea', hip_thrust: 'maquina', aductores: 'maquina' };
   Object.keys(E).forEach(id => { if (!E[id].eq) E[id].eq = EQ[id] || (E[id].pesas ? 'maquina' : 'casa'); });
-  window.EQUIPO = { maquina: '🏗️ Máquina', polea: '🔗 Polea', mancuerna: '🏋️ Mancuerna', barra: '🏋️ Barra', casa: '🏠 Sin máquina' };
+  // ---- Más máquinas (para que cada quien escoja la que hay en su gym) ----
+  add('hack_discos', 'Sentadilla hack de discos (máquina con peso a los lados)', 'discos', 'hack', 'Hombros bajo las almohadillas; baja profundo y controlado; empuja con todo el pie.');
+  add('pendulo', 'Sentadilla péndulo (máquina)', 'discos', 'hack', 'Baja hasta abajo despacio; la máquina guía el movimiento y cuida la espalda.');
+  add('sentadilla_smith', 'Sentadilla en Smith', 'barra', 'hack', 'Pies un poco al frente de la barra; baja controlado hasta muslo paralelo.');
+  add('v_squat', 'Sentadilla en V (V-squat / máquina de sentadilla)', 'discos', 'hack', 'Espalda pegada; baja profundo sin despegar los talones.');
+  add('sentadilla_cinturon', 'Sentadilla con cinturón (belt squat)', 'maquina', 'hack', 'El peso cuelga de la cadera: la espalda descansa. Baja profundo.');
+  add('prensa_45', 'Prensa inclinada 45° de discos', 'discos', 'prensa', 'Acostado abajo empujas la plataforma con los pies; no despegues la cadera.');
+  add('prensa_horizontal', 'Prensa sentado (horizontal, de placas)', 'maquina', 'prensa', 'Espalda pegada al respaldo; empuja con todo el pie sin trabar las rodillas.');
+  add('prensa_una', 'Prensa a una pierna', 'discos', 'prensa', 'Un pie al centro de la plataforma; mismo rango que con dos, con menos peso.');
+  add('press_pecho_discos', 'Press de pecho en máquina de discos (tipo Hammer)', 'discos', 'press_pecho', 'Escápulas juntas; empuja sin despegar la espalda; baja hasta sentir el pecho estirado.');
+  add('press_banca', 'Press de banca con barra', 'barra', 'press_pecho', 'Pies firmes, escápulas juntas; baja la barra al pecho medio y sube controlado.');
+  add('press_inclinado_discos', 'Press inclinado en máquina de discos', 'discos', 'press_inclinado', 'Empuja hacia arriba y al frente; baja lento hasta el pecho alto.');
+  add('press_inclinado_mancuerna', 'Press inclinado con mancuernas', 'mancuerna', 'press_inclinado', 'Banca a 30°; baja las mancuernas a los lados del pecho alto.');
+  add('aperturas_maquina_baja', 'Cruce de poleas de abajo hacia arriba', 'polea', 'pec_deck', 'Poleas abajo; sube las manos al frente del pecho alto con codos suaves.');
+  add('jalon_discos', 'Jalón en máquina de discos', 'discos', 'jalon', 'Pecho arriba; jala con los codos hacia la cadera.');
+  add('jalon_cerrado', 'Jalón con agarre cerrado (triángulo)', 'polea', 'jalon', 'Jala el triángulo al pecho; estira completo arriba.');
+  add('remo_pecho_apoyado', 'Remo en máquina con pecho apoyado', 'maquina', 'remo', 'Pecho pegado al cojín; jala con los codos y aprieta la espalda 1 seg.');
+  add('remo_discos', 'Remo en máquina de discos (tipo Hammer)', 'discos', 'remo', 'Pecho apoyado; jala una o dos manijas hacia la cadera.');
+  add('remo_t', 'Remo en barra T', 'discos', 'remo', 'Espalda recta e inclinada; jala la barra al abdomen.');
+  add('deltoide_posterior_maquina', 'Pec deck inverso (hombro de atrás)', 'maquina', 'face_pull', 'Pecho al respaldo; abre los brazos hacia atrás sin subir los hombros.');
+  add('press_hombro_maquina', 'Press de hombro en máquina', 'maquina', 'press_hombro', 'Manijas a la altura de los hombros; empuja arriba sin arquear la espalda.');
+  add('laterales_polea_una', 'Lateral en polea a una mano', 'polea', 'laterales', 'Polea abajo; sube el brazo al lado hasta el hombro, lento.');
+  add('curl_barra', 'Curl con barra (recta o Z)', 'barra', 'curl', 'Codos quietos a los lados; baja en 3 segundos.');
+  add('curl_predicador_maquina', 'Curl en máquina predicador', 'maquina', 'curl', 'Brazos apoyados en el cojín; estira completo abajo.');
+  add('fondos_maquina', 'Fondos en máquina (tríceps)', 'maquina', 'triceps', 'Codos pegados; empuja hacia abajo hasta estirar los brazos.');
+  add('triceps_barra_polea', 'Tríceps en polea con barra', 'polea', 'triceps', 'Codos pegados al cuerpo; estira completo abajo.');
+  add('femoral_pie', 'Curl femoral de pie a una pierna (máquina)', 'maquina', 'curl_femoral', 'Cadera pegada al cojín; sube el talón hacia el glúteo y baja lento.');
+  add('hip_thrust_maquina', 'Hip thrust en máquina', 'maquina', 'hip_thrust', 'Espalda en el respaldo; sube la cadera y aprieta glúteos 1 seg.');
+  add('patada_maquina', 'Patada de glúteo en máquina', 'maquina', 'patada_polea', 'Empuja hacia atrás con el talón sin arquear la espalda baja.');
+  add('pantorrilla_smith', 'Pantorrilla de pie en Smith', 'barra', 'pantorrillas', 'Punta del pie en un disco o escalón; baja el talón y estira 1 seg.');
+  add('pantorrilla_maquina_pie', 'Pantorrilla de pie en máquina', 'maquina', 'pantorrillas', 'Hombros bajo las almohadillas; sube alto y baja estirando 1 seg.');
+  add('ext_una', 'Extensión de cuádriceps a una pierna', 'maquina', 'ext_cuadriceps', 'Mismo movimiento que con dos; sube y aprieta 1 seg arriba.');
+  window.EQUIPO = { maquina: '🏗️ Máquina', polea: '🔗 Polea', mancuerna: '🏋️ Mancuerna', barra: '🏋️ Barra', casa: '🏠 Sin máquina', discos: '🏗️ Máquina de discos' };
   window.VARIANTES = {
-    aperturas: ['pec_deck', 'aperturas_polea', 'aperturas_mancuerna', 'flexiones_pausa'],
-    press_pecho: ['press_pecho', 'press_plano_mancuerna', 'press_smith_plano', 'flexiones'],
-    press_inclinado: ['press_inclinado', 'press_inclinado_maquina', 'press_inclinado_smith', 'flexiones'],
-    jalon: ['jalon', 'jalon_polea_una', 'dominadas_asistidas', 'remo_mesa'],
-    remo: ['remo', 'remo_polea', 'remo_mancuerna', 'remo_mochila'],
-    laterales: ['laterales', 'laterales_mancuerna', 'laterales_maquina', 'laterales_casa'],
-    curl: ['curl', 'curl_polea', 'curl_mancuerna', 'curl_mochila'],
+    aperturas: ['pec_deck', 'aperturas_polea', 'aperturas_maquina_baja', 'aperturas_mancuerna', 'flexiones_pausa'],
+    press_pecho: ['press_pecho', 'press_pecho_discos', 'press_plano_mancuerna', 'press_banca', 'press_smith_plano', 'flexiones'],
+    press_inclinado: ['press_inclinado', 'press_inclinado_maquina', 'press_inclinado_discos', 'press_inclinado_mancuerna', 'press_inclinado_smith', 'flexiones'],
+    jalon: ['jalon', 'jalon_discos', 'jalon_cerrado', 'jalon_polea_una', 'dominadas_asistidas', 'remo_mesa'],
+    remo: ['remo', 'remo_pecho_apoyado', 'remo_discos', 'remo_t', 'remo_polea', 'remo_mancuerna', 'remo_mochila'],
+    laterales: ['laterales', 'laterales_maquina', 'laterales_polea_una', 'laterales_mancuerna', 'laterales_casa'],
+    curl: ['curl', 'curl_predicador_maquina', 'curl_barra', 'curl_polea', 'curl_mancuerna', 'curl_mochila'],
     martillo: ['curl_martillo', 'martillo_polea', 'curl_mochila'],
-    triceps: ['triceps', 'triceps_polea_cabeza', 'triceps_mancuerna', 'triceps_casa'],
+    triceps: ['triceps', 'triceps_barra_polea', 'triceps_polea_cabeza', 'fondos_maquina', 'triceps_mancuerna', 'triceps_casa'],
     triceps_cabeza: ['triceps_polea_cabeza', 'triceps', 'triceps_mancuerna', 'triceps_casa'],
-    cuadriceps: ['ext_cuadriceps', 'sissy', 'sentadilla_lenta'],
-    prensa: ['prensa', 'hack', 'sentadilla_goblet', 'bulgara'],
-    hack: ['hack', 'prensa', 'sentadilla_goblet', 'sentadilla_lenta'],
-    femoral: ['curl_femoral', 'femoral_sentado', 'femoral_toalla'],
-    femoral_sentado: ['femoral_sentado', 'curl_femoral', 'femoral_toalla'],
+    cuadriceps: ['ext_cuadriceps', 'ext_una', 'sissy', 'sentadilla_lenta'],
+    prensa: ['prensa', 'prensa_45', 'prensa_horizontal', 'prensa_una', 'hack_discos', 'hack', 'v_squat', 'sentadilla_goblet', 'bulgara'],
+    hack: ['hack', 'hack_discos', 'pendulo', 'v_squat', 'sentadilla_smith', 'sentadilla_cinturon', 'prensa_45', 'prensa', 'sentadilla_goblet', 'sentadilla_lenta'],
+    femoral: ['curl_femoral', 'femoral_sentado', 'femoral_pie', 'femoral_toalla'],
+    femoral_sentado: ['femoral_sentado', 'curl_femoral', 'femoral_pie', 'femoral_toalla'],
     rumano: ['rumano', 'rumano_barra', 'rumano_una'],
-    pantorrilla: ['pantorrillas', 'pantorrilla_sentado', 'pantorrilla_prensa', 'pantorrilla_escalon'],
+    pantorrilla: ['pantorrillas', 'pantorrilla_maquina_pie', 'pantorrilla_smith', 'pantorrilla_sentado', 'pantorrilla_prensa', 'pantorrilla_escalon'],
     pantorrilla_sentado: ['pantorrilla_sentado', 'pantorrillas', 'pantorrilla_prensa', 'pantorrilla_escalon'],
     crunch: ['crunch_polea', 'crunch_maquina', 'crunch_lento'],
     pullover: ['pullover', 'pullover_polea', 'pullover_mancuerna', 'pullover_mochila'],
-    press_hombro: ['press_hombro', 'press_hombro_mancuerna', 'press_casa'],
-    face_pull: ['face_pull', 'face_pull_liga', 'ytw_piso'],
-    hip_thrust: ['hip_thrust', 'hip_thrust_barra', 'puente', 'hip_thrust_sofa'],
+    press_hombro: ['press_hombro', 'press_hombro_maquina', 'press_hombro_mancuerna', 'press_casa'],
+    face_pull: ['face_pull', 'deltoide_posterior_maquina', 'face_pull_liga', 'ytw_piso'],
+    hip_thrust: ['hip_thrust', 'hip_thrust_maquina', 'hip_thrust_barra', 'puente', 'hip_thrust_sofa'],
     abductores: ['abductores', 'abductor_polea', 'abduccion_liga', 'pierna_lado'],
-    patada: ['patada_polea', 'patada_cuadrupedia'],
+    patada: ['patada_polea', 'patada_maquina', 'patada_cuadrupedia'],
     pallof: ['pallof', 'plancha_lateral', 'bicho_muerto'],
     aductores: ['sentadilla_sumo', 'copenhague', 'aductor_polea', 'aductores', 'aductor_lado']
   };

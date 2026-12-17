@@ -74,18 +74,34 @@
   // Variantes por ejercicio (máquina, polea, mancuerna, casa): mem.vr[key] = id elegido
   const VARS = C.variantes ? (window.VARIANTES || null) : null, EQT = window.EQUIPO || {};
   const baseKey = K => String(K).replace(/~u$/, '').replace(/@.*$/, '');
-  function varList(it) {
+  function varAll(it) {
     if (!VARS || !(EJ[it.id] || {}).pesas) return null;
     const g = it.vg || (window.VAR_DE || {})[it.id] || Object.keys(VARS).find(x => VARS[x].includes(it.id));
     if (!g || !VARS[g]) return null;
     return [it.id].concat(VARS[g].filter(x => x !== it.id && EJ[x]));
+  }
+  const NOHAY = id => !!(mem.nohay && mem.nohay[id]);
+  // qué máquina usa cada ejercicio del día: primero lo que escogiste; si marcaste "no hay", la siguiente opción libre (sin repetir)
+  function dayPicks(i) {
+    const its = C.dias[i].items, eff = [];
+    its.forEach((x, n) => { const L = varAll(x), pk = mem.vr && mem.vr[keyOf(x, n)];
+      if (L && pk && L.includes(pk) && !NOHAY(pk)) eff[n] = pk; else if (!L || !NOHAY(x.id)) eff[n] = x.id; });
+    its.forEach((x, n) => { if (eff[n] !== undefined) return; const L = varAll(x);
+      eff[n] = L.find(y => !NOHAY(y) && EJ[y].eq !== 'casa' && !eff.includes(y)) || L.find(y => !NOHAY(y) && !eff.includes(y)) || x.id; });
+    return eff;
+  }
+  function usedInDay(i, j) { const E2 = dayPicks(i); return new Set(E2.filter((_, n) => n !== j)); }
+  function varList(it, i, j) {
+    const L = varAll(it); if (!L || i == null) return L;
+    const U = usedInDay(i, j); return L.filter(x => x === it.id || !U.has(x));
   }
   const F2on = () => !!C.fase2 && (mem.fase === 2 || (mem.fase !== 1 && !!mem.deload));
   function item(i, j) {
     const it = C.dias[i].items[j], base = EJ[it.id] || {}, key = keyOf(it, j);
     let e = base, d = it.d, tag = '', n = it.n || base.n, tip = it.tip || base.tip, sid = it.id, vid = '';
     if (mode !== 'casa' && F2on() && C.fase2.d && C.fase2.d[key]) d = C.fase2.d[key];
-    const VL = varList(it), pick = mem.vr && mem.vr[key];
+    const VL = varList(it, i, j);
+    const pick = VL ? dayPicks(i)[j] : null;
     if (mode !== 'casa' && VL && pick && pick !== it.id && VL.includes(pick)) {
       const pre = ((it.n || '').match(/^(Sin descanso: |🔥 Finisher FST: )/) || [''])[0];
       vid = pick; e = Object.assign({}, EJ[pick]); if (!e.img) e.img = base.img;
@@ -373,7 +389,7 @@
     D.items.forEach((_, j) => {
       const e = item(di, j), ok = !!r.c[e.key];
       h += `<div class="ex ${ok ? 'done' : ''}">${pic(e)}
-        <div class="body"><div class="txt"><div class="name">${e.n}</div><div class="dose">${e.d || ''}</div>${e.tip ? `<div class="tip">💡 ${e.tip}</div>` : ''}${e.como ? `<details class="como"><summary>📖 Cómo se hace</summary><ol>${e.como.p.map(x => `<li>${x}</li>`).join('')}</ol>${e.como.r ? `<p>⏱️ ${e.como.r}</p>` : ''}${e.como.e ? `<p>⚠️ <b>Error común:</b> ${e.como.e}</p>` : ''}</details>` : ''}${e.VL && mode === 'gym' ? `<button class="vbtn" data-vopen="${e.key}">🔁 Cambiar máquina${e.tag ? ' · ' + e.tag : ''}</button>${vOpen === e.key ? `<div class="vlist">${e.VL.map(id => `<button data-vr="${e.key}|${id}" class="${e.cur === id ? 'on' : ''}">${e.cur === id ? '✓ ' : ''}${EQT[(id === D.items[j].id && D.items[j].eq) || EJ[id].eq] || ''} · ${id === D.items[j].id && D.items[j].n ? D.items[j].n : EJ[id].n}</button>`).join('')}<p class="hint">Cada opción guarda sus propios pesos. Lo que escojas se queda para las siguientes veces.</p></div>` : ''}` : ''}</div>
+        <div class="body"><div class="txt"><div class="name">${e.n}</div><div class="dose">${e.d || ''}</div>${e.tip ? `<div class="tip">💡 ${e.tip}</div>` : ''}${e.como ? `<details class="como"><summary>📖 Cómo se hace</summary><ol>${e.como.p.map(x => `<li>${x}</li>`).join('')}</ol>${e.como.r ? `<p>⏱️ ${e.como.r}</p>` : ''}${e.como.e ? `<p>⚠️ <b>Error común:</b> ${e.como.e}</p>` : ''}</details>` : ''}${e.VL && mode === 'gym' ? `<button class="vbtn" data-vopen="${e.key}">🔁 Cambiar máquina${e.tag ? ' · ' + e.tag : ''}</button>${vOpen === e.key ? `<div class="vlist">${e.VL.filter(id => !NOHAY(id)).map(id => `<div class="vrow"><button data-vr="${e.key}|${id}" class="${e.cur === id ? 'on' : ''}">${e.cur === id ? '✓ ' : ''}${EQT[(id === D.items[j].id && D.items[j].eq) || EJ[id].eq] || ''} · ${id === D.items[j].id && D.items[j].n ? D.items[j].n : EJ[id].n}</button>${EJ[id].eq !== 'casa' ? `<button class="nohay" data-nohay="${id}" title="No hay en mi gym">🚫</button>` : ''}</div>`).join('')}${e.VL.some(NOHAY) ? `<p class="hint">🚫 No hay en tu gym: ${e.VL.filter(NOHAY).map(id => `<button class="tbtn" data-sihay="${id}">↩️ ${EJ[id].n}</button>`).join(' ')}</p>` : ''}<p class="hint">Cada opción guarda sus propios pesos y se queda para las siguientes veces. Si una máquina no está en tu gym, toca 🚫 y ya no te sale en ningún día. No te muestra lo que ya hace otro ejercicio de hoy.</p></div>` : ''}` : ''}</div>
         <button class="check" data-k="${e.key}" aria-label="Marcar hecho">${ok ? '✓' : ''}</button></div>`;
       if (e.pesas && mode === 'gym' && SER) h += setRows(e, r, dayIso);
       else if (e.pesas && mode === 'gym') {
@@ -707,6 +723,8 @@
     else if (d.a === 'next') { if (iso(wk) < iso(todayMon)) wk = addDays(wk, 7); }
     else if (d.day !== undefined) { sel = +d.day; skipOpen = false; menuOpen = -1; pickOpen = false; armOpen = -1; }
     else if (d.menu !== undefined) { menuOpen = menuOpen === +d.menu ? -1 : +d.menu; armOpen = -1; }
+    else if (d.nohay) { mem.nohay = mem.nohay || {}; mem.nohay[d.nohay] = true; Object.keys(mem.vr || {}).forEach(k => { if (mem.vr[k] === d.nohay) delete mem.vr[k]; }); save(); }
+    else if (d.sihay) { if (mem.nohay) delete mem.nohay[d.sihay]; save(); }
     else if (d.vopen) { vOpen = vOpen === d.vopen ? '' : d.vopen; }
     else if (d.vr) { const [k, id] = d.vr.split('|'), di = DI(wk, sel), it = C.dias[di].items.find((x, n) => keyOf(x, n) === k); mem.vr = mem.vr || {}; if (it && id === it.id) delete mem.vr[k]; else mem.vr[k] = id; vOpen = ''; save(); }
     else if (d.arm !== undefined) { armOpen = armOpen === +d.arm ? -1 : +d.arm; menuOpen = -1; }

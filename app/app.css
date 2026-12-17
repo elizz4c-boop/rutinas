@@ -237,3 +237,6 @@ nav.tabs button { font-size:11px; }
 .pday small { font-size:13px; }
 .copyd button { font-size:13px; padding:6px 10px; border-radius:14px; border:1px solid var(--line); background:#fff; }
 .kcalday small { display:block; color:var(--muted); margin-top:4px; }
+.vrow { display:flex; gap:5px; }
+.vrow button[data-vr] { flex:1; }
+.vlist .nohay { flex:0 0 40px; text-align:center; padding:0; background:#fff5f5; }
